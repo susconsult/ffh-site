@@ -1147,3 +1147,16 @@ html.luister-vol, html.luister-vol body { overflow: hidden; }
 @media (max-width: 600px) {
   .luister-speler { width: 210px; left: 10px; right: auto; top: auto; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* Luister-popup wegstoppen tegen de zijkant: klein tabje */
+.luister-speler { transition: opacity .25s, transform .25s, left .3s cubic-bezier(.2,.8,.2,1); }
+.luister-speler.sleep { transition: none; }
+.ls-tab { display: none; position: absolute; top: 0; bottom: 0; width: 34px; border: 0; padding: 0; background: var(--groen) var(--textuur); background-size: 200px auto; color: var(--zwart); cursor: pointer; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font: 800 1.3rem "Jost", sans-serif; z-index: 2; }
+.ls-tab .golf { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.ls-tab .golf i { display: block; width: 3px; height: 100%; background: var(--zwart); border-radius: 1px; transform-origin: bottom; animation: golf .9s ease-in-out infinite; }
+.ls-tab .golf i:nth-child(2) { animation-delay: -.3s; } .ls-tab .golf i:nth-child(3) { animation-delay: -.6s; } .ls-tab .golf i:nth-child(4) { animation-delay: -.15s; }
+.luister-speler.weg .ls-tab { display: flex; }
+.luister-speler.weg-l .ls-tab { right: 0; }
+.luister-speler.weg-r .ls-tab { left: 0; }
+.luister-speler.weg-r .ls-tab span { transform: scaleX(1); }
+.luister-speler.weg-l .ls-tab span { transform: scaleX(-1); }
