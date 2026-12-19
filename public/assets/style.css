@@ -1091,3 +1091,15 @@ main > section:nth-of-type(odd):not(.oproep):not(.hero):not(.paginatitel) :is(.b
 
 /* Sluitknop luistermodus altijd bereikbaar: vast rechtsonder in beeld */
 .wolk .wolk-sluit { position: fixed; top: auto; right: 20px; bottom: 20px; z-index: 70; padding: 12px 20px; font-size: .85rem; box-shadow: inset 0 0 0 2px var(--groen), 0 8px 24px rgba(0,0,0,.4); }
+
+/* Luistermodus-balk onderaan in het midden (zoals "Stop sharing" in Google Meet) */
+.wolk-hint { display: none; }
+.wolk-balk { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 70; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; border-radius: 99px; background: var(--zwart); color: var(--wit); box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.12); font-family: "Jost", sans-serif; white-space: nowrap; cursor: default; animation: balk-in .35s ease both; }
+@keyframes balk-in { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.wolk-balk > svg { width: 22px; height: 22px; fill: var(--groen); flex: none; }
+.wolk-balk span { display: grid; line-height: 1.15; }
+.wolk-balk b { font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: .85rem; }
+.wolk-balk small { color: rgba(255,255,255,.7); font-size: .75rem; }
+.wolk .wolk-balk .wolk-sluit { position: static; padding: 10px 20px; border: 0; border-radius: 99px; background: var(--groen) var(--textuur); background-size: 200px auto; color: var(--zwart); font: 800 .8rem "Jost", sans-serif; text-transform: uppercase; letter-spacing: .08em; cursor: pointer; box-shadow: inset 0 0 0 2px var(--zwart); }
+.wolk .wolk-balk .wolk-sluit:hover { background: var(--wit); }
+@media (max-width: 480px) { .wolk-balk small { display: none; } .wolk-balk { gap: 10px; } }
