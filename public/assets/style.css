@@ -1078,3 +1078,5 @@ main > section:nth-of-type(odd):not(.oproep):not(.hero):not(.paginatitel) :is(.b
 .wolk .blok.speelt .blok-play svg { display: none; }
 .wolk .blok.speelt .blok-play .golf { display: inline-flex; }
 @media (max-width: 700px) { .wolk .blok-play { width: 54px; height: 54px; margin: -27px 0 0 -27px; } .wolk .blok-play svg { width: 24px; height: 24px; } }
+/* Normale modus: hover licht duidelijker op zodat je wil klikken */
+.hero-festival .hero-mozaiek .tegel:hover, .hero-festival .hero-mozaiek .tegel:focus-visible { filter: brightness(1) saturate(1.05); transform: scale(1.03); box-shadow: 0 0 0 2px rgba(162,205,79,.7); z-index: 1; }
