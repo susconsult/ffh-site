@@ -502,7 +502,7 @@ def hero_artiesten():
         wanneer = d.capitalize() + (f' {a["tijd"]}' if a.get("tijd") else "")
         href = f"/{d}/#{artiest_id(a)}"
         luister = (f'<button class="tegel-luister" type="button" tabindex="-1" data-yt="{e(a["youtube"])}" data-naam="{e(a["naam"])}" data-href="{href}">'
-                   f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Luister</span></button>') if a.get("youtube") else ""
+                   f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><i class="golf" aria-hidden="true"><i></i><i></i><i></i><i></i></i><span>Luister</span></button>') if a.get("youtube") else ""
         return (f'<div class="tegel" style="background-image:url({e(a["foto"])})"><a class="tegel-link" href="{href}" tabindex="-1" aria-label="{e(a["naam"])}"></a>'
                 f'{luister}<span class="tegel-label"><b>{e(a["naam"])} {vlag(a)}</b><small>{e(wanneer)} →</small></span></div>')
     tegels = "".join(tegel(d, a) for d, a in acts if a.get("foto"))
@@ -522,11 +522,16 @@ if(!matchMedia('(pointer:fine)').matches||matchMedia('(prefers-reduced-motion: r
 var b=0,x=0,y=0;h.classList.add('muis');h.addEventListener('mousemove',function(e){x=e.clientX;y=e.clientY;if(!b){b=1;requestAnimationFrame(function(){b=0;var q=h.getBoundingClientRect();
 h.style.setProperty('--mx',((x-q.left)/q.width*2-1).toFixed(3));h.style.setProperty('--my',((y-q.top)/q.height*2-1).toFixed(3));});}});
 h.addEventListener('mouseleave',function(){h.style.setProperty('--mx',0);h.style.setProperty('--my',0);});
-var sp;h.addEventListener('click',function(ev){var k=ev.target.closest('.tegel-luister');if(!k)return;ev.preventDefault();
-if(!sp){sp=document.createElement('div');sp.className='luister-speler';sp.innerHTML='<div class="ls-kop"><b></b><a href="#">Naar de band →</a><button type="button" aria-label="Sluiten">×</button></div><div class="ls-video"></div>';document.body.appendChild(sp);
-sp.querySelector('button').addEventListener('click',function(){sp.querySelector('.ls-video').innerHTML='';sp.classList.remove('open');});}
-sp.querySelector('b').textContent=k.dataset.naam;sp.querySelector('a').href=k.dataset.href;
-sp.querySelector('.ls-video').innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(k.dataset.yt)+'?autoplay=1&rel=0" title="'+k.dataset.naam.replace(/"/g,'')+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';sp.classList.add('open');});})();</script>"""
+var sp,sp_yt,knop,tegel;function stop(){if(sp_yt){try{sp_yt.destroy();}catch(e){}sp_yt=null;}if(knop)knop.classList.remove('speelt');knop=tegel=null;if(sp){sp.querySelector('.ls-video').innerHTML='';sp.classList.remove('open');}}
+function api(f){if(window.YT&&YT.Player)return f();(window._ytq=window._ytq||[]).push(f);if(!window._ytl){window._ytl=1;var o=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=function(){if(o)o();(window._ytq||[]).forEach(function(g){g();});window._ytq=[];};var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);}}
+h.addEventListener('mouseover',function(ev){var t=ev.target.closest('.tegel');if(t&&tegel&&t!==tegel)stop();});
+h.addEventListener('click',function(ev){var k=ev.target.closest('.tegel-luister');if(!k)return;ev.preventDefault();if(k===knop){stop();return;}stop();
+if(!sp){sp=document.createElement('div');sp.className='luister-speler';sp.innerHTML='<div class="ls-kop"><b></b><a href="#">Naar de band →</a><button type="button" aria-label="Sluiten">×</button></div><div class="ls-video"></div>';document.body.appendChild(sp);sp.querySelector('button').addEventListener('click',stop);}
+knop=k;tegel=k.closest('.tegel');sp.querySelector('b').textContent=k.dataset.naam;sp.querySelector('a').href=k.dataset.href;
+var v=document.createElement('div');sp.querySelector('.ls-video').appendChild(v);sp.classList.add('open');var mijn=k;
+api(function(){if(knop!==mijn)return;sp_yt=new YT.Player(v,{videoId:k.dataset.yt,host:'https://www.youtube-nocookie.com',playerVars:{autoplay:1,rel:0,playsinline:1,modestbranding:1},
+events:{onReady:function(e){var d=e.target.getDuration();if(d>0)e.target.seekTo(Math.floor(d/3),true);e.target.playVideo();},
+onStateChange:function(e){if(knop!==mijn)return;mijn.classList.toggle('speelt',e.data===1);}}});});});})();</script>"""
     return mozaiek + lint + script
 
 

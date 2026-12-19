@@ -978,3 +978,14 @@ main > section:nth-of-type(odd):not(.oproep):not(.hero):not(.paginatitel) :is(.b
 .ls-kop button:hover { background: var(--wit); color: var(--zwart); }
 .ls-video { aspect-ratio: 16 / 9; }
 .ls-video iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+/* Luisterknop: geluidsgolf tijdens het spelen, knop en foto blijven zichtbaar */
+.hero-mozaiek .tegel-luister .golf { display: none; align-items: flex-end; gap: 2px; height: 12px; }
+.hero-mozaiek .tegel-luister .golf i { display: block; width: 2px; height: 100%; background: currentColor; border-radius: 1px; transform-origin: bottom; animation: golf .9s ease-in-out infinite; }
+.hero-mozaiek .tegel-luister .golf i:nth-child(2) { animation-delay: -.3s; } .hero-mozaiek .tegel-luister .golf i:nth-child(3) { animation-delay: -.6s; } .hero-mozaiek .tegel-luister .golf i:nth-child(4) { animation-delay: -.15s; }
+@keyframes golf { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+.hero-mozaiek .tegel-luister.speelt svg { display: none; }
+.hero-mozaiek .tegel-luister.speelt .golf { display: inline-flex; }
+.hero-mozaiek .tegel:has(.speelt) { filter: none; box-shadow: 0 0 0 3px var(--groen); z-index: 1; }
+.hero-mozaiek .tegel:has(.speelt) .tegel-luister { opacity: 1; transform: none; }
+.ls-video > div, .ls-video iframe { display: block; width: 100%; height: 100%; border: 0; }
