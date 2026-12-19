@@ -63,7 +63,7 @@ In `data/instellingen.json`:
 ## Onderdelen
 
 - **Tickets: Ecwid** (winkel-ID `68281592`). Producten, prijzen en bestellingen beheer je in het Ecwid-dashboard, niet hier. Ecwid toont zelf een cookiemelding.
-- **Uitgelichte producten staan niet op de winkelhome** (CSS-regel in `style.css`): events zoals de whiskywandeling zijn enkel bereikbaar via hun rechtstreekse link. Ook de categorie Concerten (126605256, nu enkel de whiskywandeling) staat niet in het overzicht.
+- **Uitgelichte producten staan niet op de winkelhome** (CSS-regel in `style.css`): events zoals de whiskywandeling zijn enkel bereikbaar via hun rechtstreekse link.
 - **Whiskytasting staat niet in het categorie-overzicht** (CSS-regel in `style.css`, categorie 142997555). Verkoop gebeurt via de directe link uit Ecwid zelf. Weer tonen in het overzicht: de CSS-regel weghalen.
 - **Nette winkeladressen:** Ecwid gebruikt adressen als `/tickets/Festival-c126605753` en `/tickets/...-p873204132` (ook de terugkeer na betaling). `_redirects` toont voor alles onder `/tickets/` de winkelpagina; Ecwid leest zelf het adres.
 - **Sitemap met winkelpagina's:** `node tools/ecwid-paginas.js` leest alle categorieën en producten van de live winkel naar `data/ecwid-paginas.json`; `build.py` zet ze in de sitemap. Opnieuw draaien na nieuwe producten in Ecwid (of vraag Claude: "werk de sitemap bij").
