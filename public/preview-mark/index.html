@@ -174,7 +174,7 @@
     var laag = wolk.querySelector('.wolk-laag');
     W = laag.clientWidth; H = laag.clientHeight;
     // Vaste kaartgrootte; dezelfde band staat telkens zo ver mogelijk uit elkaar (patroon gekozen op de grootste minimale afstand)
-    var N = bands.length; S = innerWidth < 600 ? 110 : innerWidth < 1100 ? 260 : 300;
+    var N = bands.length; S = innerWidth < 600 ? 165 : innerWidth < 1100 ? 260 : 300;
     // Raster = veelvoud van het aantal bands in beide richtingen, zodat het patroon naadloos rondwikkelt.
     // Elke rij schuift b plaatsen op; we kiezen de b waarbij er in een schermvol zo weinig mogelijk dubbels staan.
     var vc = Math.ceil(wolk.clientWidth / S) + 1, vr = Math.ceil(wolk.clientHeight / S) + 1;
