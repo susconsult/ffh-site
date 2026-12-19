@@ -33,34 +33,44 @@
     });
     kop.addEventListener('pointerup', function () { sp.classList.remove('sleep'); });
   }
+  // Eén speler die vooraf klaarstaat: zo start een tik op play meteen (op gsm moet afspelen binnen de tik gebeuren)
+  var klaar = false, wacht = null, gezocht = false;
+  function maakSpeler() {
+    if (yt || !window.YT || !YT.Player) return;
+    if (!sp) maak();
+    var v = document.createElement('div'); sp.querySelector('.ls-video').appendChild(v);
+    yt = new YT.Player(v, {
+      host: 'https://www.youtube-nocookie.com', width: '100%', height: '100%',
+      playerVars: { rel: 0, playsinline: 1, modestbranding: 1 },
+      events: {
+        onReady: function () { klaar = true; if (wacht) { var w = wacht; wacht = null; start(w); } },
+        onStateChange: function (e) {
+          if (!huidig) return;
+          if (e.data === 1 && !gezocht) { gezocht = true; var du = yt.getDuration(); if (du > 10) yt.seekTo(Math.floor(du / 5), true); }
+          speelt = e.data === 1; if (speelt) laadt = false; else if (e.data === 3 || e.data === -1) laadt = true; meld();
+        }
+      }
+    });
+  }
+  function start(d) { gezocht = false; yt.loadVideoById({ videoId: d.yt }); }
   function stop() {
-    if (yt) { try { yt.destroy(); } catch (e) {} yt = null; }
-    huidig = null; speelt = false; laadt = false;
-    if (sp) { sp.querySelector('.ls-video').innerHTML = ''; sp.classList.remove('open'); }
+    if (yt && klaar) { try { yt.stopVideo(); } catch (e) {} }
+    wacht = null; huidig = null; speelt = false; laadt = false;
+    if (sp) sp.classList.remove('open');
     meld();
   }
   function speel(d) {
     if (huidig && huidig.yt === d.yt) { stop(); return; }
-    stop(); if (!sp) maak(); huidig = d; laadt = true; meld();
+    stop(); if (!sp) maak(); huidig = d; laadt = true;
     sp.querySelector('.ls-titel b').innerHTML = String(d.naam).replace(/</g, '&lt;') + ' ' + (d.vlag || '');
     sp.querySelector('.ls-titel small').textContent = d.wanneer || '';
     sp.querySelector('.ls-meer').href = d.href;
-    var v = document.createElement('div'); sp.querySelector('.ls-video').appendChild(v); sp.classList.add('open');
-    var mijn = d;
-    api(function () {
-      if (huidig !== mijn) return;
-      yt = new YT.Player(v, {
-        videoId: d.yt, host: 'https://www.youtube-nocookie.com',
-        playerVars: { autoplay: 1, rel: 0, playsinline: 1, modestbranding: 1 },
-        events: {
-          onReady: function (e) { var du = e.target.getDuration(); if (du > 0) e.target.seekTo(Math.floor(du / 5), true); e.target.playVideo(); },
-          onStateChange: function (e) { if (huidig !== mijn) return; speelt = e.data === 1; if (speelt) laadt = false; else if (e.data === 3) laadt = true; meld(); }
-        }
-      });
-    });
+    sp.classList.add('open'); meld();
+    if (yt && klaar) start(d);          // binnen de tik: mag ook op gsm met geluid
+    else { wacht = d; api(maakSpeler); } // eerste keer op desktop: speler nog laden
   }
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && huidig && !document.querySelector('.hero-festival.luistermodus')) stop(); });
-  api.voorladen = function () { api(function () {}); };
+  api.voorladen = function () { api(maakSpeler); };
   window.FFH = { speel: speel, stop: stop, voorladen: api.voorladen, status: function () { return huidig && { yt: huidig.yt, speelt: speelt, laadt: laadt }; } };
 
 })();
