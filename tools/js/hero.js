@@ -29,20 +29,22 @@
   var wolk, bollen = [], ox = 0, oy = 0, vx = 0, vy = 0, sleept = false, bewogen = 0, lx, ly, lt, raf, S, cols, rows, W, H, dW, dH;
   function bouw() {
     wolk = document.createElement('div'); wolk.className = 'wolk';
-    wolk.innerHTML = '<button type="button" class="wolk-sluit">× Sluit luistermodus</button><p class="wolk-hint">Sleep rond · klik op een band om te luisteren</p>';
+    wolk.innerHTML = '<div class="wolk-laag"></div><button type="button" class="wolk-sluit">× Sluiten</button><p class="wolk-hint">Sleep rond · klik op een band om te luisteren</p>';
     var lint = h.querySelector('.linten'); wolk.style.bottom = (lint ? lint.offsetHeight : 0) + 'px';
     h.appendChild(wolk);
-    W = wolk.clientWidth; H = wolk.clientHeight; S = W < 700 ? 112 : 150;
+    var laag = wolk.querySelector('.wolk-laag');
+    W = laag.clientWidth; H = laag.clientHeight; S = Math.round(wolk.clientWidth / (wolk.clientWidth > 860 ? 7 : 3.4));
     cols = Math.ceil(W / S) + 2; rows = Math.ceil(H / S) + 2; dW = cols * S; dH = rows * S;
     var volg = mix(bands.slice()), k = 0;
     for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
-      var d = volg[k++ % volg.length]; if (k % volg.length === 0) volg = mix(bands.slice());
-      var el = document.createElement('button'); el.type = 'button'; el.className = 'bol';
-      el.style.backgroundImage = d.foto;
+      var d = volg[k % volg.length]; k++; if (k % volg.length === 0) volg = mix(bands.slice());
+      var el = document.createElement('button'); el.type = 'button'; el.className = 'blok';
+      el.style.backgroundImage = d.foto; el.style.width = el.style.height = (S - 10) + 'px';
       ['yt', 'naam', 'wanneer', 'href', 'vlag'].forEach(function (s) { el.dataset[s] = d[s]; });
-      el.innerHTML = '<span class="bol-naam">' + d.naam.replace(/</g, '&lt;') + '</span><span class="bol-golf" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+      el.innerHTML = '<span class="blok-luister" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><i class="golf"><i></i><i></i><i></i><i></i></i><span>Luister</span></span>' +
+        '<span class="blok-label"><b>' + d.naam.replace(/</g, '&lt;') + ' ' + d.vlag + '</b><small>' + d.wanneer + '</small></span>';
       el.setAttribute('aria-label', 'Luister naar ' + d.naam);
-      wolk.appendChild(el); bollen.push({ el: el, c: c, r: r });
+      laag.appendChild(el); bollen.push({ el: el, c: c, r: r });
     }
     wolk.querySelector('.wolk-sluit').addEventListener('click', uit);
     wolk.addEventListener('pointerdown', function (e) {
@@ -56,21 +58,17 @@
     });
     wolk.addEventListener('pointerup', function (e) {
       sleept = false; wolk.classList.remove('sleep');
-      if (bewogen < 6) { var el = document.elementFromPoint(e.clientX, e.clientY), bol = el && el.closest('.bol'); if (bol) FFH.speel(data(bol)); }
+      if (bewogen < 6) { var el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest('.blok'); if (b) FFH.speel(data(b)); }
     });
     wolk.addEventListener('wheel', function (e) { e.preventDefault(); ox -= e.deltaX; oy -= e.deltaY; vx = vy = 0; }, { passive: false });
     markeer(); teken();
   }
   function mod(a, b) { return ((a % b) + b) % b; }
   function teken() {
-    if (!sleept) { ox += vx; oy += vy; vx *= .94; vy *= .94; if (!rustig && Math.abs(vx) + Math.abs(vy) < .25) { ox -= .25; } }
-    var cx = W / 2, cy = H / 2, R = Math.max(W, H) * .62;
+    if (!sleept) { ox += vx; oy += vy; vx *= .94; vy *= .94; if (!rustig && Math.abs(vx) + Math.abs(vy) < .25) { ox -= .3; } }
     for (var i = 0; i < bollen.length; i++) {
-      var b = bollen[i], x = mod(b.c * S + (b.r % 2 ? S / 2 : 0) + ox, dW) - S, y = mod(b.r * S * .9 + oy, dH * .9) - S;
-      var dd = Math.hypot(x + S / 2 - cx, y + S / 2 - cy) / R, sc = Math.max(.3, 1 - dd * dd * .75);
-      b.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
-      b.el.style.zIndex = Math.round(sc * 100);
-      b.el.classList.toggle('groot', sc > .82);
+      var b = bollen[i], x = mod(b.c * S + ox, dW) - S, y = mod(b.r * S + oy, dH) - S;
+      b.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
     }
     raf = requestAnimationFrame(teken);
   }
