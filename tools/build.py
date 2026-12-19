@@ -703,15 +703,30 @@ def preview_mark():
     try:
         meta, body = read(PAGES / "home-festival.html")
         paginas = [(dict(meta, path=f"{pad}/"), body)] + [dagpagina(d) for d in DAGEN]
+        # Ook de gewone inhoudspagina's in festivalmodus, zodat je bij doorklikken in de preview blijft
+        # (tickets niet: de Ecwid-winkel werkt enkel op /tickets/)
+        for src in sorted(PAGES.glob("*.html")):
+            m, b = read(src)
+            if m.get("modus") or m["path"] in ("/404", "/tickets/"):
+                continue
+            paginas.append((m, b))
         for meta, body in paginas:
             meta = dict(meta, noindex="ja")
             if not meta["path"].startswith(pad):
                 meta["path"] = pad + meta["path"]
+            body = re.sub(r"\{\{ICOON:(\w+)\}\}", lambda m_: icoon(m_.group(1)), body)
+            TITELFOTO = {"/over-ons/": "2026/dansende-armen", "/praktisch/": "camping", "/vrijwilligers/": "2026/kader-2",
+                         "/voorwaarden/": "zonnebloem", "/privacy/": "zonnebloem"}
+            foto = meta.get("titelfoto") or TITELFOTO.get(meta["path"], "2026/dansen-in-de-tent")
+            body = body.replace('<section class="paginatitel textuur">',
+                                f'<section class="paginatitel textuur" style="--titelfoto:url(/assets/img/{foto}.webp)">', 1)
             body = body.replace("{{HERO_ARTIESTEN}}", hero_artiesten()).replace("{{LINEUP}}", lineup_html()).replace("{{DATUM}}", e(DATUM_FESTIVAL))
             body = body.replace("{{GALERIJ}}", galerij_html())
             out_html = page(meta, body)
             for d in DAGEN:
                 out_html = out_html.replace(f'href="/{d}/', f'href="{pad}/{d}/')
+            for p_ in ("/over-ons/", "/praktisch/", "/vrijwilligers/", "/voorwaarden/", "/privacy/"):
+                out_html = out_html.replace(f'href="{p_}', f'href="{pad}{p_}')
             out_html = out_html.replace('href="/"', f'href="{pad}/"').replace("<body>", "<body>\n" + balk, 1)
             out = PUBLIC / meta["path"].strip("/") / "index.html"
             out.parent.mkdir(parents=True, exist_ok=True)
