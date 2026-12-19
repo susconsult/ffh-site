@@ -920,3 +920,12 @@ html[data-modus="festival"] .nav li.alleen-normaal, html[data-modus="normaal"] .
   input[type="checkbox"], input[type="radio"], label, select { cursor: pointer; }
   .winkel { cursor: auto; }
 }
+
+/* ---------- Preview voor Mark: roze = nog aan te vullen (enkel op /preview-mark/) ---------- */
+.aan-te-vullen { display: inline-block; margin: 2px 6px 2px 0; padding: 2px 10px; border-radius: 999px; background: #FF1AA3; color: #FFFFFF; font-family: "Jost", sans-serif; font-weight: 700; font-size: var(--fs-mini); line-height: 1.6; box-shadow: 0 0 0 3px rgba(255, 26, 163, .25); }
+.open-punten { margin: 4px 0 12px; }
+.preview-balk { position: relative; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; padding: 8px 16px; background: #FF1AA3; color: #FFFFFF; font-family: "Jost", sans-serif; text-align: center; }
+.preview-balk .aan-te-vullen { background: #FFFFFF; color: #FF1AA3; box-shadow: none; margin: 0; }
+.foto-open { display: flex; align-items: center; justify-content: center; padding: 20px; background: #FF1AA3; color: #FFFFFF; font-family: "Jost", sans-serif; font-weight: 700; font-size: var(--fs-h3, 1.3rem); text-align: center; }
+.tt-blok.tt-open { outline: 4px solid #FF1AA3; outline-offset: -4px; }
+.tt-zonder-uur { display: block; margin: 8px 4px 0; text-align: center; }

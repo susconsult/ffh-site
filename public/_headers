@@ -1,0 +1,3 @@
+# Verborgen preview voor Mark: nooit indexeren
+/preview-mark/*
+  X-Robots-Tag: noindex, nofollow

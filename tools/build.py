@@ -339,8 +339,15 @@ def e(t):
     return html.escape(t or "", quote=True)
 
 
+def roze(a):
+    """Preview: open punten van een artiest als fel roze labels ("nog aan te vullen")."""
+    return "".join(f'<span class="aan-te-vullen">{e(t)}</span>' for t in a.get("open", []))
+
+
 def artiest_id(a):
     import re, unicodedata
+    if a.get("id"):
+        return a["id"]
     t = unicodedata.normalize("NFKD", a["naam"]).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
 
@@ -440,9 +447,10 @@ def dagpagina(dag):
             ico, lbl = social_icoon(a["website"])
             social = f'<a class="pil pil-social" href="{e(a["website"])}" target="_blank" rel="noopener" aria-label="{lbl} van {e(a["naam"])}">{ico}<span>{e(handle(a["website"]))}</span></a>'
         blokken.append(f"""<article class="artiest" id="{artiest_id(a)}">
-  <div class="artiest-media">{media(a)}</div>
+  <div class="artiest-media">{media(a) or ('<div class="artiest-foto foto-open">Foto nog aan te vullen</div>' if a.get("open") else "")}</div>
   <div class="artiest-tekst">
     <h2>{e(a["naam"])} <span class="vlag">{a.get("vlag","")}</span></h2>
+    {f'<p class="open-punten">{roze(a)}</p>' if a.get("open") else ""}
     {tekst}
     <div class="artiest-voet">
       <ul class="artiest-info">{info_regels}</ul>
@@ -544,7 +552,8 @@ def lineup_html():
     kolommen = []
     for d in DAGEN:
         info = PROGRAMMA["dagen"][d]
-        acts = sorted(PROGRAMMA["artiesten"].get(d, []), key=lambda a: _minuten(a.get("tijd")))
+        zonder_uur = [a for a in PROGRAMMA["artiesten"].get(d, []) if not a.get("tijd")]
+        acts = sorted([a for a in PROGRAMMA["artiesten"].get(d, []) if a.get("tijd")], key=lambda a: _minuten(a.get("tijd")))
         blokken = []
         for i, a in enumerate(acts):
             t0 = _minuten(a["tijd"])
@@ -557,13 +566,15 @@ def lineup_html():
             baan = "bal" if a.get("bal") else "groot"
             img = f'<img src="{e(a["foto"])}" alt="" loading="lazy" width="720" height="720">' if a.get("foto") else ""
             blokken.append(
-                f'<a class="tt-blok tt-{baan}" href="/{d}/#{artiest_id(a)}" style="--van:{(t0 - start) / 60};--duur:{(t1 - t0) / 60}">'
+                f'<a class="tt-blok tt-{baan}{" tt-open" if a.get("open") else ""}" href="/{d}/#{artiest_id(a)}" style="--van:{(t0 - start) / 60};--duur:{(t1 - t0) / 60}">'
                 f'{img}<span class="tt-tijd">{e(a["tijd"])}</span>'
                 f'<span class="tt-naam">{e(a["naam"])} <span class="vlag">{a.get("vlag","")}</span></span></a>')
         kolommen.append(
             f'<div class="tt-dag" data-dag="{d}"><h3><a href="/{d}/">{e(info["titel"])} <span>{e(info.get("datum",""))}</span></a></h3>'
             f'<div class="tt-banen"><span class="tt-baankop">Grote tent</span><span class="tt-baankop tt-baankop-bal">Bal tent</span></div>'
-            f'<div class="tt-raster">{lijnen}{"".join(blokken)}</div></div>')
+            f'<div class="tt-raster">{lijnen}{"".join(blokken)}</div>'
+            + "".join(f'<p class="aan-te-vullen tt-zonder-uur">{e(a["naam"])} ({"bal tent" if a.get("bal") else "grote tent"}): uur nog aan te vullen</p>' for a in zonder_uur)
+            + '</div>')
     knoppen = "".join(f'<button type="button" data-dag="{d}"{" aria-pressed=\"true\"" if i == 0 else ""}>{e(PROGRAMMA["dagen"][d]["titel"])}</button>' for i, d in enumerate(DAGEN))
     return (f'<div class="tt" style="--uren:{(eind - start) / 60}">'
             f'<div class="tt-keuze" role="group" aria-label="Kies een dag">{knoppen}</div>'
@@ -660,6 +671,54 @@ def main():
     verbod = "" if FESTIVAL else "".join(f"Disallow: /{d}/\nDisallow: /{d}\n" for d in DAGEN)
     (PUBLIC / "robots.txt").write_text(f"User-agent: *\n{verbod}Allow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
     print(f"gebouwd: _redirects, sitemap.xml, robots.txt  (festivalmodus: {'AAN' if FESTIVAL else 'uit'})")
+    preview_mark()
+
+
+# ---------- Verborgen preview voor Mark (line-up 2027) ----------
+# Eigen kopie van de festival-homepage en de dagpagina's onder /preview-mark/, met de nieuwe
+# line-up uit data/programma-preview-mark.json. Nergens gelinkt, niet in de sitemap,
+# noindex (meta + X-Robots-Tag in public/_headers). Roze = nog aan te vullen.
+# Weghalen: PREVIEW_MARK op None zetten (of de map public/preview-mark/ verwijderen).
+PREVIEW_MARK = {"pad": "/preview-mark", "data": "programma-preview-mark.json", "datum": "13 - 14 - 15 augustus 2027"}
+
+
+def preview_mark():
+    global PROGRAMMA, DAGEN, FESTIVAL, PREVIEW, DATUM_FESTIVAL, MENU
+    import shutil
+    uit = PUBLIC / "preview-mark"
+    if uit.exists():
+        shutil.rmtree(uit)
+    if not PREVIEW_MARK or not (DATA / PREVIEW_MARK["data"]).exists():
+        return
+    oud = (PROGRAMMA, DAGEN, FESTIVAL, PREVIEW, DATUM_FESTIVAL, MENU)
+    PROGRAMMA = json.loads((DATA / PREVIEW_MARK["data"]).read_text(encoding="utf-8"))
+    DAGEN = list(PROGRAMMA["dagen"].keys())
+    FESTIVAL, PREVIEW, DATUM_FESTIVAL = True, False, PREVIEW_MARK["datum"]
+    MENU = [("programma", "Festival", f"/{DAGEN[0]}/"), ("over-ons", "Over ons", "/over-ons/"),
+            ("praktisch", "Praktisch", "/praktisch/"), ("vrijwilligers", "Vrijwilligers", "/vrijwilligers/")]
+    pad = PREVIEW_MARK["pad"]
+    balk = ('<div class="preview-balk"><strong>Preview line-up 2027</strong>'
+            '<span>Niet publiek, enkel om na te kijken.</span>'
+            '<span class="aan-te-vullen">Roze = nog aan te vullen</span></div>')
+    try:
+        meta, body = read(PAGES / "home-festival.html")
+        paginas = [(dict(meta, path=f"{pad}/"), body)] + [dagpagina(d) for d in DAGEN]
+        for meta, body in paginas:
+            meta = dict(meta, noindex="ja")
+            if not meta["path"].startswith(pad):
+                meta["path"] = pad + meta["path"]
+            body = body.replace("{{HERO_ARTIESTEN}}", hero_artiesten()).replace("{{LINEUP}}", lineup_html()).replace("{{DATUM}}", e(DATUM_FESTIVAL))
+            body = body.replace("{{GALERIJ}}", galerij_html())
+            out_html = page(meta, body)
+            for d in DAGEN:
+                out_html = out_html.replace(f'href="/{d}/', f'href="{pad}/{d}/')
+            out_html = out_html.replace('href="/"', f'href="{pad}/"').replace("<body>", "<body>\n" + balk, 1)
+            out = PUBLIC / meta["path"].strip("/") / "index.html"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(out_html, encoding="utf-8")
+            print("gebouwd (preview Mark):", out.relative_to(ROOT))
+    finally:
+        PROGRAMMA, DAGEN, FESTIVAL, PREVIEW, DATUM_FESTIVAL, MENU = oud
 
 
 if __name__ == "__main__":
