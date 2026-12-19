@@ -7,7 +7,7 @@
   function mix(l) { for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
   mix(alle.slice(0, n)).concat(mix(alle.slice(n))).forEach(function (el) { mz.appendChild(el); });
   var bands = alle.slice(0, n).map(function (t) { var d = t.dataset; return { yt: d.yt, naam: d.naam, wanneer: d.wanneer, href: d.href, vlag: d.vlag, foto: t.style.backgroundImage }; });
-  function data(el) { var d = el.dataset; return { yt: d.yt, naam: d.naam, wanneer: d.wanneer, href: d.href, vlag: d.vlag }; }
+  function data(el) { var d = el.dataset; return { yt: d.yt, naam: d.naam, wanneer: d.wanneer, href: d.href, vlag: d.vlag, foto: el.style.backgroundImage }; }
   function markeer() {
     var s = window.FFH && FFH.status();
     [].slice.call(h.querySelectorAll('[data-yt]')).concat(wolk ? [].slice.call(wolk.querySelectorAll('[data-yt]')) : []).forEach(function (t) { t.classList.toggle('speelt', !!(s && s.speelt && t.dataset.yt === s.yt)); t.classList.toggle('gekozen', !!(s && t.dataset.yt === s.yt)); t.classList.toggle('laadt', !!(s && s.laadt && t.dataset.yt === s.yt)); });
