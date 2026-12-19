@@ -174,15 +174,14 @@
     var zet = function () { kop.classList.toggle('gescrold', window.scrollY > 8); };
     window.addEventListener('scroll', zet, { passive: true }); zet();
     // Video's laden pas na een klik (youtube-nocookie), zodat er niets van YouTube laadt zonder actie
-    document.querySelectorAll('.video[data-yt]').forEach(function (v) {
-      v.addEventListener('click', function () {
+    document.addEventListener('click', function (ev) {
+      var v = ev.target.closest && ev.target.closest('.video[data-yt]'); if (!v) return;
         var f = document.createElement('iframe');
         f.src = 'https://www.youtube-nocookie.com/embed/' + v.dataset.yt + '?autoplay=1&rel=0';
         f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
         f.allowFullscreen = true; f.title = v.getAttribute('aria-label') || 'Video';
         var w = document.createElement('div'); w.className = 'video video-actief'; w.appendChild(f);
         v.replaceWith(w);
-      });
     });
   })();
 </script>
