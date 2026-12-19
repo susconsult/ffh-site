@@ -1,0 +1,274 @@
+{
+  "dagen": {
+    "vrijdag": {
+      "titel": "Vrijdag",
+      "datum": "13 augustus"
+    },
+    "zaterdag": {
+      "titel": "Zaterdag",
+      "datum": "14 augustus"
+    },
+    "zondag": {
+      "titel": "Zondag",
+      "datum": "15 augustus"
+    }
+  },
+  "artiesten": {
+    "vrijdag": [
+      {
+        "naam": "BANSK",
+        "vlag": "🇧🇪",
+        "tijd": "20u00",
+        "eind": "21u00",
+        "bal": false,
+        "website": "https://www.elkedemeester.be/bansk/",
+        "youtube": "5tv4cjUMZvY",
+        "foto": "/assets/img/artiesten/2027/bansk.webp",
+        "tekst": [],
+        "open": [
+          "Tekst nog aan te vullen",
+          "Foto voorlopig (uit de video)"
+        ]
+      },
+      {
+        "naam": "Tarwa N-Tiniri",
+        "vlag": "",
+        "tijd": "22u00",
+        "eind": "23u30",
+        "bal": false,
+        "website": "https://tarwantiniri.com/",
+        "youtube": "cu99_63cuaQ",
+        "foto": "/assets/img/artiesten/2027/tarwa-n-tiniri.webp",
+        "tekst": [],
+        "open": [
+          "Tekst nog aan te vullen",
+          "Foto voorlopig (uit de video)",
+          "Vlag/land nog aan te vullen"
+        ]
+      }
+    ],
+    "zaterdag": [
+      {
+        "naam": "Orkest de Vlier",
+        "vlag": "",
+        "tijd": "12u45",
+        "eind": "13u45",
+        "bal": true,
+        "website": "",
+        "youtube": "",
+        "foto": "",
+        "tekst": [],
+        "open": [
+          "Nog niet zeker (????? in de lijst)",
+          "Tekst nog aan te vullen",
+          "Foto, website en video nog aan te vullen"
+        ]
+      },
+      {
+        "naam": "The Aongus Mcgalligan Trio",
+        "vlag": "🇮🇪",
+        "tijd": "14u00",
+        "eind": "15u15",
+        "bal": false,
+        "website": "",
+        "youtube": "6pvtUwbXOCo",
+        "foto": "/assets/img/artiesten/2027/the-aongus-mcgalligan-trio.webp",
+        "tekst": [
+          "Uilleann piper Aongus Mcgalligan neemt je mee naar de heuvels en de pubs van Zuidwest-Ierland. Samen met Siard De Jong (fiddle, cittern, whistle, zang) en Philip Masure (gitaar, zang) wisselt hij opzwepende jigs af met ontroerende ballades en folksongs om mee te zingen. Drie meesters op hun instrument, met veel energie op het podium."
+        ],
+        "open": [
+          "Foto voorlopig (uit de video)",
+          "Website nog aan te vullen"
+        ]
+      },
+      {
+        "naam": "Stefaan Smagghe en zoon",
+        "vlag": "",
+        "tijd": "15u45",
+        "eind": "16u45",
+        "bal": true,
+        "website": "",
+        "youtube": "",
+        "foto": "",
+        "tekst": [],
+        "open": [
+          "Zaterdag of zondag: nog te bevestigen",
+          "Tekst nog aan te vullen",
+          "Foto, website en video nog aan te vullen"
+        ]
+      },
+      {
+        "naam": "Sedaa",
+        "vlag": "",
+        "tijd": "17u30",
+        "eind": "18u30",
+        "bal": false,
+        "website": "https://www.sedaamusic.com/",
+        "youtube": "C1E0Rl4pOM8",
+        "foto": "/assets/img/artiesten/2027/sedaa.webp",
+        "tekst": [],
+        "open": [
+          "Tekst nog aan te vullen",
+          "Foto voorlopig (uit de video)",
+          "Vlag/land nog aan te vullen"
+        ]
+      },
+      {
+        "naam": "Naragonia",
+        "vlag": "",
+        "tijd": "19u00",
+        "eind": "20u00",
+        "bal": true,
+        "website": "",
+        "youtube": "",
+        "foto": "",
+        "tekst": [],
+        "open": [
+          "Nog niet zeker (? in de lijst)",
+          "Tekst nog aan te vullen",
+          "Foto, website en video nog aan te vullen"
+        ]
+      },
+      {
+        "naam": "Troissoeur",
+        "vlag": "🇧🇪",
+        "tijd": "20u30",
+        "eind": "21u45",
+        "bal": false,
+        "website": "https://clustermusic.be/nl/projecten/troissoeur/",
+        "youtube": "YeXiZ_jSy9w",
+        "foto": "/assets/img/artiesten/2027/troissoeur.webp",
+        "tekst": [],
+        "open": [
+          "Tekst nog aan te vullen",
+          "Foto voorlopig (uit de video)"
+        ]
+      },
+      {
+        "naam": "CUAS",
+        "vlag": "",
+        "tijd": "22u30",
+        "eind": "24u00",
+        "bal": false,
+        "website": "https://cuasmusic.com/",
+        "youtube": "w_taIzSfA-4",
+        "foto": "/assets/img/artiesten/2027/cuas.webp",
+        "tekst": [],
+        "open": [
+          "Tekst nog aan te vullen",
+          "Foto voorlopig (uit de video)",
+          "Vlag/land nog aan te vullen"
+        ]
+      }
+    ],
+    "zondag": [
+      {
+        "naam": "Phonix",
+        "vlag": "🇩🇰",
+        "tijd": "",
+        "eind": "",
+        "bal": true,
+        "website": "",
+        "youtube": "",
+        "foto": "",
+        "tekst": [],
+        "open": [
+          "Uur in de bal tent nog aan te vullen",
+          "Tekst nog aan te vullen"
+        ],
+        "id": "phonix-bal"
+      },
+      {
+        "naam": "Dirty Grass Players",
+        "vlag": "🇧🇪",
+        "tijd": "13u45",
+        "eind": "15u00",
+        "bal": false,
+        "website": "https://thedirtygrassplayers.com/",
+        "youtube": "C4b5kOpgGRU",
+        "foto": "/assets/img/artiesten/2027/dirty-grass-players.webp",
+        "tekst": [],
+        "open": [
+          "Tekst nog aan te vullen",
+          "Foto voorlopig (uit de video)"
+        ]
+      },
+      {
+        "naam": "Aerokorda",
+        "vlag": "",
+        "tijd": "15u00",
+        "eind": "16u00",
+        "bal": true,
+        "website": "",
+        "youtube": "",
+        "foto": "",
+        "tekst": [],
+        "open": [
+          "Tekst nog aan te vullen",
+          "Foto, website en video nog aan te vullen"
+        ]
+      },
+      {
+        "naam": "Mavis",
+        "vlag": "🇧🇪",
+        "tijd": "16u15",
+        "eind": "17u30",
+        "bal": false,
+        "website": "https://www.mavismusic.be/",
+        "youtube": "-lYtnSuKjIw",
+        "foto": "/assets/img/artiesten/2027/mavis.webp",
+        "tekst": [],
+        "open": [
+          "Tekst nog aan te vullen",
+          "Foto voorlopig (uit de video)"
+        ]
+      },
+      {
+        "naam": "THREO",
+        "vlag": "",
+        "tijd": "17u45",
+        "eind": "18u45",
+        "bal": true,
+        "website": "",
+        "youtube": "",
+        "foto": "",
+        "tekst": [],
+        "open": [
+          "Tekst nog aan te vullen",
+          "Foto, website en video nog aan te vullen"
+        ]
+      },
+      {
+        "naam": "Phonix",
+        "vlag": "🇩🇰",
+        "tijd": "19u00",
+        "eind": "20u30",
+        "bal": false,
+        "website": "https://phonixfolk.dk/language/en/",
+        "youtube": "T9QStZiQVCU",
+        "foto": "/assets/img/artiesten/2027/phonix.webp",
+        "tekst": [],
+        "open": [
+          "Tekst nog aan te vullen",
+          "Foto voorlopig (uit de video)"
+        ]
+      },
+      {
+        "naam": "Haize Arrosa",
+        "vlag": "",
+        "tijd": "21u30",
+        "eind": "23u30",
+        "bal": false,
+        "website": "https://baga-biga.eus/es/artista/haize-arrosa/",
+        "youtube": "-XNdfV-ElVc",
+        "foto": "/assets/img/artiesten/2027/haize-arrosa.webp",
+        "tekst": [],
+        "open": [
+          "Tekst nog aan te vullen",
+          "Foto voorlopig (uit de video)",
+          "Vlag/land nog aan te vullen"
+        ]
+      }
+    ]
+  }
+}
