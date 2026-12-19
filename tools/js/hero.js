@@ -1,5 +1,7 @@
 (function () {
   var h = document.currentScript.closest('.hero-festival'); if (!h) return;
+  function kopH() { var k = document.querySelector('.site-header'); if (k) document.documentElement.style.setProperty('--kop-h', k.offsetHeight + 'px'); }
+  kopH(); addEventListener('resize', kopH);
   var mz = h.querySelector('.hero-mozaiek'); if (!mz) return;
   var alle = [].slice.call(mz.children), n = alle.length / 2;
   function mix(l) { for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
@@ -34,14 +36,15 @@
   function bouw() {
     wolk = document.createElement('div'); wolk.className = 'wolk';
     wolk.innerHTML = '<div class="wolk-laag"></div><div class="wolk-balk" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H5v-1a7 7 0 0 1 14 0v1h-2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg><span><b>Luistermodus</b><small>Sleep rond · klik op een band</small></span><button type="button" class="wolk-sluit">Sluiten</button></div>';
-    document.body.appendChild(wolk); document.documentElement.classList.add('luister-vol');
+    var lint = h.querySelector('.linten'); wolk.style.bottom = (lint ? lint.offsetHeight : 0) + 'px';
+    h.appendChild(wolk);
     var laag = wolk.querySelector('.wolk-laag');
     W = laag.clientWidth; H = laag.clientHeight;
     // Vaste kaartgrootte; dezelfde band staat telkens zo ver mogelijk uit elkaar (patroon gekozen op de grootste minimale afstand)
     var N = bands.length; S = innerWidth < 600 ? 110 : innerWidth < 1100 ? 260 : 300;
     // Raster = veelvoud van het aantal bands in beide richtingen, zodat het patroon naadloos rondwikkelt.
     // Elke rij schuift b plaatsen op; we kiezen de b waarbij er in een schermvol zo weinig mogelijk dubbels staan.
-    var vc = Math.ceil(innerWidth / S) + 1, vr = Math.ceil(innerHeight / S) + 1;
+    var vc = Math.ceil(wolk.clientWidth / S) + 1, vr = Math.ceil(wolk.clientHeight / S) + 1;
     cols = N * Math.max(1, Math.ceil((Math.ceil(W / S) + 1) / N)); rows = N * Math.max(1, Math.ceil((Math.ceil(H / S) + 1) / N));
     dW = cols * S; dH = rows * S;
     var bestPat = [1, 1], bestScore = 1e9;
@@ -77,6 +80,8 @@
     });
     wolk.addEventListener('wheel', function (e) { e.preventDefault(); ox -= e.deltaX; oy -= e.deltaY; vx = vy = 0; }, { passive: false });
     markeer(); teken();
+    // Weggescrold van de banner? Dan sluit de luistermodus vanzelf (de muziek speelt door)
+    if ('IntersectionObserver' in window) { kijker = new IntersectionObserver(function (e) { if (!e[0].isIntersecting) uit(); }); kijker.observe(h); }
   }
   function mod(a, b) { return ((a % b) + b) % b; }
   function teken() {
@@ -89,7 +94,7 @@
   }
   function knop() { return h.querySelector('.luistermodus-knop'); }
   function aan() { if (wolk) return; h.classList.add('luistermodus'); knop().setAttribute('aria-pressed', 'true'); bouw(); FFH.voorladen(); }
-  function uit() { if (kijker) { kijker.disconnect(); kijker = null; } cancelAnimationFrame(raf); if (wolk) wolk.remove(); wolk = null; document.documentElement.classList.remove('luister-vol'); bollen = []; h.classList.remove('luistermodus'); knop().setAttribute('aria-pressed', 'false'); }
+  function uit() { if (kijker) { kijker.disconnect(); kijker = null; } cancelAnimationFrame(raf); if (wolk) wolk.remove(); wolk = null; bollen = []; h.classList.remove('luistermodus'); knop().setAttribute('aria-pressed', 'false'); }
   h.addEventListener('click', function (e) { if (e.target.closest('.luistermodus-knop')) aan(); });
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && wolk) uit(); });
 })();

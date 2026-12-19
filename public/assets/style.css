@@ -1133,3 +1133,17 @@ html.luister-vol, html.luister-vol body { overflow: hidden; }
   .wolk .blok-label b { font-size: .58rem; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
   .wolk .blok-label .vlag-img { display: none; }
 }
+
+/* Banner (festival-hero) neemt de volledige schermhoogte in; luistermodus blijft binnen de banner */
+.wolk { position: absolute; inset: 0 0 auto 0; top: 0; z-index: 3; background: transparent; }
+.wolk-laag { inset: -80px; }
+.hero-festival { min-height: calc(100vh - var(--kop-h, 76px)); min-height: calc(100svh - var(--kop-h, 76px)); }
+/* Luister-popup kleiner en onderaan, net boven de luistermodus-balk */
+.luister-speler { width: 300px; left: 16px; right: auto; top: auto; bottom: 16px; }
+.luister-speler .ls-kop { padding: 7px 8px 7px 12px; }
+.luister-speler .ls-titel b { font-size: .82rem; }
+.luister-speler .ls-titel small { font-size: .72rem; }
+.luister-speler .ls-meer { padding: 8px 12px; font-size: .74rem; }
+@media (max-width: 600px) {
+  .luister-speler { width: 210px; left: 10px; right: auto; top: auto; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+}
