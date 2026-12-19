@@ -926,3 +926,7 @@ html[data-modus="festival"] .nav li.alleen-normaal, html[data-modus="normaal"] .
 .tt-baankop-bal { color: #A86A12; }
 .tt-blok.tt-bal { background: var(--oker) url("/assets/img/achtergrond-oker.webp?v=3") repeat; background-size: 260px auto; }
 .tent-bal { background: var(--oker) url("/assets/img/achtergrond-oker.webp?v=3") repeat; background-size: 160px auto; }
+/* Tickets- en hoofdknoppen: fellere groen (dec 2026) */
+:root { --groen-fel: #3E9E22; }
+.kop .btn-tickets, .btn-tickets, .btn-groen, .pil-tickets { background: var(--groen-fel); color: var(--wit); }
+.kop .btn-tickets:hover, .btn-tickets:hover, .btn-groen:hover, .pil-tickets:hover { background: var(--zwart); }
