@@ -12,7 +12,11 @@
   }
   document.addEventListener('ffh-speler', function () { if (document.body.contains(h)) markeer(); });
   markeer();
-  mz.addEventListener('click', function (e) { var t = e.target.closest('.tegel'); if (!t) return; e.preventDefault(); FFH.speel(data(t)); });
+  mz.addEventListener('click', function (e) {
+    var t = e.target.closest('.tegel'); if (!t) return; e.preventDefault();
+    var k = h.querySelector('.luistermodus-knop'); if (!k) return;
+    k.classList.remove('aandacht'); void k.offsetWidth; k.classList.add('aandacht');
+  });
   h.addEventListener('pointerenter', function () { FFH.voorladen(); }, { once: true });
 
   var rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -33,15 +37,26 @@
     var lint = h.querySelector('.linten'); wolk.style.bottom = (lint ? lint.offsetHeight : 0) + 'px';
     h.appendChild(wolk);
     var laag = wolk.querySelector('.wolk-laag');
-    W = laag.clientWidth; H = laag.clientHeight; S = Math.round(wolk.clientWidth / (wolk.clientWidth > 860 ? 7 : 3.4));
-    cols = Math.ceil(W / S) + 2; rows = Math.ceil(H / S) + 2; dW = cols * S; dH = rows * S;
-    var volg = mix(bands.slice()), k = 0;
+    W = laag.clientWidth; H = laag.clientHeight;
+    // Raster zo kiezen dat elke band liefst maar één keer in beeld komt: zo weinig vakjes als er bands zijn,
+    // en de vakjes groot genoeg dat het raster altijd één rij/kolom groter is dan het scherm (voor het rondwikkelen)
+    var N = bands.length, best = null;
+    for (var cc = 2; cc <= N; cc++) { var rr = Math.ceil(N / cc); if (rr < 2) continue; var ov = cc * rr - N, s2 = Math.max(W / (cc - 1), H / (rr - 1)) * (ov > 1 ? 1 + ov * .25 : 1); if (!best || s2 < best[2]) best = [cc, rr, s2]; }
+    best[2] = Math.max(W / (best[0] - 1), H / (best[1] - 1));
+    cols = best[0]; rows = best[1]; S = Math.ceil(best[2]); dW = cols * S; dH = rows * S;
+    var volg = mix(bands.slice()), extra = mix(bands.slice()), k = 0;
     for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
-      var d = volg[k % volg.length]; k++; if (k % volg.length === 0) volg = mix(bands.slice());
+      var d;
+      if (k < N) d = volg[k];
+      else { // extra vakje: kies de band die in het rondwikkelende raster het verst weg staat
+        var bestD = -1; for (var q = 0; q < N; q++) { var qc = q % cols, qr = Math.floor(q / cols), ddx = Math.min(Math.abs(qc - c), cols - Math.abs(qc - c)), ddy = Math.min(Math.abs(qr - r), rows - Math.abs(qr - r)), afst = ddx * ddx + ddy * ddy;
+          for (var z = N; z < k; z++) { var zc = z % cols, zr = Math.floor(z / cols); if (bollen[z] && bollen[z].el.dataset.naam === volg[q].naam && bollen[z].el.dataset.wanneer === volg[q].wanneer) afst = -1; }
+          if (afst > bestD) { bestD = afst; d = volg[q]; } } }
+      k++;
       var el = document.createElement('button'); el.type = 'button'; el.className = 'blok';
       el.style.backgroundImage = d.foto; el.style.width = el.style.height = (S - 10) + 'px';
       ['yt', 'naam', 'wanneer', 'href', 'vlag'].forEach(function (s) { el.dataset[s] = d[s]; });
-      el.innerHTML = '<span class="blok-luister" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><i class="golf"><i></i><i></i><i></i><i></i></i><span>Luister</span></span>' +
+      el.innerHTML = '<span class="blok-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><i class="golf"><i></i><i></i><i></i><i></i></i></span>' +
         '<span class="blok-label"><b>' + d.naam.replace(/</g, '&lt;') + ' ' + d.vlag + '</b><small>' + d.wanneer + '</small></span>';
       el.setAttribute('aria-label', 'Luister naar ' + d.naam);
       laag.appendChild(el); bollen.push({ el: el, c: c, r: r });

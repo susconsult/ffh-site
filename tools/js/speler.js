@@ -53,7 +53,7 @@
         videoId: d.yt, host: 'https://www.youtube-nocookie.com',
         playerVars: { autoplay: 1, rel: 0, playsinline: 1, modestbranding: 1 },
         events: {
-          onReady: function (e) { var du = e.target.getDuration(); if (du > 0) e.target.seekTo(Math.floor(du / 3), true); e.target.playVideo(); },
+          onReady: function (e) { var du = e.target.getDuration(); if (du > 0) e.target.seekTo(Math.floor(du / 5), true); e.target.playVideo(); },
           onStateChange: function (e) { if (huidig !== mijn) return; speelt = e.data === 1; meld(); }
         }
       });
