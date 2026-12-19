@@ -17,10 +17,12 @@
   function maak() {
     sp = document.createElement('div'); sp.className = 'luister-speler'; sp.setAttribute('role', 'dialog');
     sp.innerHTML = '<div class="ls-kop"><div class="ls-titel"><b></b><small></small></div><button type="button" class="ls-sluit" aria-label="Stoppen en sluiten">×</button></div>' +
-      '<div class="ls-video"></div><a class="ls-meer" href="#">Meer over deze band <span aria-hidden="true">→</span></a>';
+      '<div class="ls-video"></div><a class="ls-meer" href="#">Meer over deze band <span aria-hidden="true">→</span></a>' +
+      '<button type="button" class="ls-tab" aria-label="Speler terughalen"><i class="golf" aria-hidden="true"><i></i><i></i><i></i><i></i></i><span aria-hidden="true">‹</span></button>';
     document.body.appendChild(sp);
     sp.querySelector('.ls-sluit').addEventListener('click', stop);
     var kop = sp.querySelector('.ls-kop'), dx, dy;
+    // Slepen; tegen de zijkant duwen = wegstoppen als klein tabje (zoals de mini-speler van YouTube)
     kop.addEventListener('pointerdown', function (e) {
       if (e.target.closest('a,button')) return;
       var r = sp.getBoundingClientRect(); dx = e.clientX - r.left; dy = e.clientY - r.top;
@@ -28,10 +30,25 @@
     });
     kop.addEventListener('pointermove', function (e) {
       if (!sp.classList.contains('sleep')) return;
-      var x = Math.max(0, Math.min(innerWidth - sp.offsetWidth, e.clientX - dx)), y = Math.max(0, Math.min(innerHeight - sp.offsetHeight, e.clientY - dy));
-      sp.style.left = x + 'px'; sp.style.top = y + 'px'; sp.style.bottom = 'auto';
+      var x = e.clientX - dx, y = Math.max(0, Math.min(innerHeight - sp.offsetHeight, e.clientY - dy));
+      sp.style.left = x + 'px'; sp.style.top = y + 'px'; sp.style.bottom = 'auto'; sp.style.right = 'auto';
     });
-    kop.addEventListener('pointerup', function () { sp.classList.remove('sleep'); });
+    kop.addEventListener('pointerup', function () {
+      sp.classList.remove('sleep');
+      var r = sp.getBoundingClientRect(), rand = Math.min(60, r.width * .25);
+      if (r.left < -rand) verstop('l'); else if (r.right > innerWidth + rand) verstop('r');
+      else sp.style.left = Math.max(0, Math.min(innerWidth - r.width, r.left)) + 'px';
+    });
+    sp.querySelector('.ls-tab').addEventListener('click', terug);
+  }
+  function verstop(kant) {
+    var w = sp.offsetWidth; sp.classList.remove('weg-l', 'weg-r'); sp.classList.add('weg', 'weg-' + kant);
+    sp.style.left = (kant === 'l' ? -(w - 34) : innerWidth - 34) + 'px';
+  }
+  function terug() {
+    var kant = sp.classList.contains('weg-l') ? 'l' : 'r', w = sp.offsetWidth;
+    sp.classList.remove('weg', 'weg-l', 'weg-r');
+    sp.style.left = (kant === 'l' ? 12 : innerWidth - w - 12) + 'px';
   }
   // Eén speler die vooraf klaarstaat: zo start een tik op play meteen (op gsm moet afspelen binnen de tik gebeuren)
   var klaar = false, wacht = null, gezocht = false;
@@ -56,7 +73,7 @@
   function stop() {
     if (yt && klaar) { try { yt.stopVideo(); } catch (e) {} }
     wacht = null; huidig = null; speelt = false; laadt = false;
-    if (sp) sp.classList.remove('open');
+    if (sp) sp.classList.remove('open', 'weg', 'weg-l', 'weg-r');
     meld();
   }
   function speel(d) {
@@ -66,6 +83,7 @@
     sp.querySelector('.ls-titel small').textContent = d.wanneer || '';
     sp.querySelector('.ls-meer').href = d.href;
     sp.classList.add('open'); meld();
+    if (sp.classList.contains('weg')) terug();
     if (yt && klaar) start(d);          // binnen de tik: mag ook op gsm met geluid
     else { wacht = d; api(maakSpeler); } // eerste keer op desktop: speler nog laden
   }
