@@ -71,7 +71,7 @@ if not FESTIVAL:
 PLAATS = "Genebos, Ham"
 
 SPONSORS = [
-    ("dpf-1", "De Pretfabriek", "https://depretfabriek.be?utm_source=FFH"),
+    ("susconsult", "SUS Consult", "https://susconsult.be/?utm_source=FFH"),
     ("pure", "Pure", None), ("cornet", "Cornet", None), ("maes", "Maes", None),
     ("crea", "Sponsor", None), ("wroeter", "Wroeter", None), ("edma", "EDMA", None),
     ("gezinsbond", "Gezinsbond", None),
@@ -146,8 +146,8 @@ def vlaggetjes(aantal=66):
 
 def footer():
     logos = "\n".join(
-        (f'      <a href="{url}" target="_blank" rel="noopener"><img src="/assets/img/sponsors/{f}.webp" alt="{alt}" loading="lazy"></a>'
-         if url else f'      <img src="/assets/img/sponsors/{f}.webp" alt="{alt}" loading="lazy">')
+        (f'      <a href="{url}" target="_blank" rel="noopener"><img src="/assets/img/sponsors/{f}.webp?v=2" alt="{alt}" loading="lazy"></a>'
+         if url else f'      <img src="/assets/img/sponsors/{f}.webp?v=2" alt="{alt}" loading="lazy">')
         for f, alt, url in SPONSORS
     )
     jaar = datetime.date.today().year
