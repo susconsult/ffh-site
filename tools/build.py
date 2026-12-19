@@ -498,7 +498,11 @@ def hero_artiesten():
     acts = [(d, a) for d in DAGEN for a in PROGRAMMA["artiesten"].get(d, [])]
     if not acts:
         return ""
-    tegels = "".join(f'<span style="background-image:url({e(a["foto"])})"></span>' for d, a in acts if a.get("foto"))
+    def tegel(d, a):
+        wanneer = d.capitalize() + (f' {a["tijd"]}' if a.get("tijd") else "")
+        return (f'<a class="tegel" href="/{d}/#{artiest_id(a)}" tabindex="-1" style="background-image:url({e(a["foto"])})">'
+                f'<span class="tegel-label"><b>{e(a["naam"])} {vlag(a)}</b><small>{e(wanneer)} →</small></span></a>')
+    tegels = "".join(tegel(d, a) for d, a in acts if a.get("foto"))
     mozaiek = f'<div class="hero-mozaiek" aria-hidden="true">{tegels}{tegels}</div>'
     def stuk(d, a):
         img = f'<img src="{e(a["foto"])}" alt="" width="720" height="720">' if a.get("foto") else ""
@@ -507,17 +511,11 @@ def hero_artiesten():
     inhoud = "".join(stuk(d, a) for d, a in acts)
     lint = (f'<div class="linten" aria-hidden="true"><div class="lint lint-1"><div class="lint-band">'
             f'<div class="lint-reeks">{inhoud}</div><div class="lint-reeks" aria-hidden="true">{inhoud}</div></div></div></div>')
-    # Muis-effect: mozaïek schuift mee (parallax), foto's bij de muis lichten op, spotlight rond de cursor
+    # Subtiel: mozaïek schuift een paar pixels mee met de muis; hover/klik per foto gebeurt in CSS + gewone links
     script = """<script>(function(){var h=document.currentScript.closest('.hero-festival');if(!h||!matchMedia('(pointer:fine)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-var m=h.querySelector('.hero-mozaiek'),t=[].slice.call(m.children),r=[],x=0,y=0,b=0;h.classList.add('muis');
-function meet(){r=t.map(function(s){var q=s.getBoundingClientRect();return[q.left+q.width/2,q.top+q.height/2];});}
-function teken(){b=0;var q=h.getBoundingClientRect(),px=x-q.left,py=y-q.top;h.style.setProperty('--px',px+'px');h.style.setProperty('--py',py+'px');
-h.style.setProperty('--mx',(px/q.width*2-1).toFixed(3));h.style.setProperty('--my',(py/q.height*2-1).toFixed(3));
-var o=m.getBoundingClientRect();if(!r.length||Math.abs(o.left-(m._l||0))>1){meet();m._l=o.left;}
-t.forEach(function(s,i){var d=Math.hypot(r[i][0]-x,r[i][1]-y),n=Math.max(0,1-d/320);s.style.setProperty('--n',n.toFixed(2));});}
-h.addEventListener('mousemove',function(e){x=e.clientX;y=e.clientY;if(!b){b=1;requestAnimationFrame(teken);}});
-h.addEventListener('mouseleave',function(){t.forEach(function(s){s.style.setProperty('--n',0);});h.style.setProperty('--mx',0);h.style.setProperty('--my',0);h.classList.remove('aan');});
-h.addEventListener('mouseenter',function(){meet();h.classList.add('aan');});addEventListener('resize',function(){r=[];});})();</script>"""
+var b=0,x=0,y=0;h.classList.add('muis');h.addEventListener('mousemove',function(e){x=e.clientX;y=e.clientY;if(!b){b=1;requestAnimationFrame(function(){b=0;var q=h.getBoundingClientRect();
+h.style.setProperty('--mx',((x-q.left)/q.width*2-1).toFixed(3));h.style.setProperty('--my',((y-q.top)/q.height*2-1).toFixed(3));});}});
+h.addEventListener('mouseleave',function(){h.style.setProperty('--mx',0);h.style.setProperty('--my',0);});})();</script>"""
     return mozaiek + lint + script
 
 
