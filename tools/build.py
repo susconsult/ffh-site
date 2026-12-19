@@ -508,6 +508,11 @@ def hero_artiesten():
     # Enkel artiesten met een YouTube-filmpje komen in de fotomuur (Pieter, 20 dec 2026)
     tegels = "".join(tegel(d, a) for d, a in acts if a.get("foto") and a.get("youtube"))
     mozaiek = f'<div class="hero-mozaiek" aria-hidden="true">{tegels}{tegels}</div>'
+    # Wazige, donkere achtergrond uit de bandfoto's zelf (tools/maak_waas.py), achter en tussen de foto's
+    eerste = next((a["foto"] for d, a in acts if a.get("foto") and a.get("youtube")), "")
+    waas_url = eerste.split("?")[0].rsplit("/", 1)[0] + "/achtergrond-waas.webp" if eerste else ""
+    if waas_url and (PUBLIC / waas_url.lstrip("/")).exists():
+        mozaiek = f'<div class="hero-waas" aria-hidden="true" style="background-image:url({waas_url}?v=1)"></div>' + mozaiek
     def stuk(d, a):
         img = f'<img src="{e(a["foto"])}" alt="" width="720" height="720">' if a.get("foto") else ""
         return (f'<a class="lint-item" href="/{d}/#{artiest_id(a)}" tabindex="-1">{img}'

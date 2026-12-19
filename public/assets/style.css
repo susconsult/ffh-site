@@ -1160,3 +1160,9 @@ html.luister-vol, html.luister-vol body { overflow: hidden; }
 .luister-speler.weg-r .ls-tab { left: 0; }
 .luister-speler.weg-r .ls-tab span { transform: scaleX(1); }
 .luister-speler.weg-l .ls-tab span { transform: scaleX(-1); }
+
+/* Achtergrond achter/tussen de foto's: doorgetrokken, vervaagde bandfoto's, heel donker en traag bewegend */
+.hero-festival { background: #0d0d0d; }
+.hero-waas { position: absolute; inset: -12%; z-index: -3; background: center / cover no-repeat; animation: waas-drijf 38s ease-in-out infinite alternate; }
+@keyframes waas-drijf { 0% { transform: scale(1) translate(0, 0); } 50% { transform: scale(1.08) translate(-3%, 2%); } 100% { transform: scale(1.04) translate(3%, -2%); } }
+@media (prefers-reduced-motion: reduce) { .hero-waas { animation: none; } }
