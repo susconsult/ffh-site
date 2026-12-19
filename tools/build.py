@@ -512,7 +512,10 @@ def hero_artiesten():
     lint = (f'<div class="linten" aria-hidden="true"><div class="lint lint-1"><div class="lint-band">'
             f'<div class="lint-reeks">{inhoud}</div><div class="lint-reeks" aria-hidden="true">{inhoud}</div></div></div></div>')
     # Subtiel: mozaïek schuift een paar pixels mee met de muis; hover/klik per foto gebeurt in CSS + gewone links
-    script = """<script>(function(){var h=document.currentScript.closest('.hero-festival');if(!h||!matchMedia('(pointer:fine)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    script = """<script>(function(){var h=document.currentScript.closest('.hero-festival');if(!h)return;
+var mz=h.querySelector('.hero-mozaiek');if(mz){var a=[].slice.call(mz.children),n=a.length/2;function mix(l){for(var i=l.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=l[i];l[i]=l[j];l[j]=t;}return l;}
+mix(a.slice(0,n)).concat(mix(a.slice(n))).forEach(function(el){mz.appendChild(el);});}
+if(!matchMedia('(pointer:fine)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 var b=0,x=0,y=0;h.classList.add('muis');h.addEventListener('mousemove',function(e){x=e.clientX;y=e.clientY;if(!b){b=1;requestAnimationFrame(function(){b=0;var q=h.getBoundingClientRect();
 h.style.setProperty('--mx',((x-q.left)/q.width*2-1).toFixed(3));h.style.setProperty('--my',((y-q.top)/q.height*2-1).toFixed(3));});}});
 h.addEventListener('mouseleave',function(){h.style.setProperty('--mx',0);h.style.setProperty('--my',0);});})();</script>"""
