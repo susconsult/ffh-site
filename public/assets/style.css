@@ -1056,3 +1056,25 @@ main > section:nth-of-type(odd):not(.oproep):not(.hero):not(.paginatitel) :is(.b
 .wolk .blok.speelt .blok-luister svg { display: none; }
 .wolk .blok.speelt .blok-luister .golf { display: inline-flex; }
 @media (pointer: coarse) { .wolk .blok .blok-label { opacity: 1; transform: none; padding: 4px 7px; } .wolk .blok-label b { font-size: .7rem; } .wolk .blok-label small { display: none; } }
+.hero-luister { display: flex; justify-content: center; margin-top: 14px; }
+.hero-festival .hero-luister button { pointer-events: auto; }
+
+/* Normale modus: foto's lichten enkel wat op, geen label/knop, titel blijft wit; klik = aandacht voor "Luister nu" */
+.hero-festival .hero-mozaiek .tegel:hover, .hero-festival .hero-mozaiek .tegel:focus-visible { filter: brightness(.72) saturate(.9); transform: none; box-shadow: none; }
+.hero-festival .hero-mozaiek .tegel-label, .hero-festival .hero-mozaiek .tegel-luister { display: none; }
+.hero-festival:has(.tegel:hover) .hero-inhoud h1, .hero-festival:has(.tegel:hover) .hero-inhoud p { opacity: 1; }
+.hero-festival .hero-mozaiek .tegel.speelt { filter: brightness(.72); box-shadow: none; }
+.luistermodus-knop.aandacht { animation: aandacht .9s cubic-bezier(.3,.7,.4,1) 1; }
+@keyframes aandacht { 0% { transform: scale(1); } 20% { transform: scale(1.18) rotate(-3deg); background: var(--wit); } 40% { transform: scale(1.1) rotate(3deg); } 60% { transform: scale(1.14) rotate(-2deg); } 100% { transform: scale(1); } }
+/* Luistermodus: grote play-knop in het midden van de kaart */
+.wolk .blok-luister { display: none; }
+.wolk .blok-play { position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; display: grid; place-items: center; border-radius: 50%; background: var(--groen) var(--textuur); background-size: 200px auto; color: var(--zwart); box-shadow: inset 0 0 0 3px var(--zwart), 0 6px 20px rgba(0,0,0,.4); opacity: .9; transform: scale(.9); transition: transform .25s, opacity .25s, background .2s; pointer-events: none; }
+.wolk .blok-play svg { width: 30px; height: 30px; fill: currentColor; margin-left: 4px; }
+.wolk .blok:hover .blok-play { opacity: 1; transform: scale(1.06); }
+.wolk .blok-play .golf { display: none; align-items: flex-end; gap: 3px; height: 26px; }
+.wolk .blok-play .golf i { display: block; width: 4px; height: 100%; background: currentColor; border-radius: 2px; transform-origin: bottom; animation: golf .9s ease-in-out infinite; }
+.wolk .blok-play .golf i:nth-child(2) { animation-delay: -.3s; } .wolk .blok-play .golf i:nth-child(3) { animation-delay: -.6s; } .wolk .blok-play .golf i:nth-child(4) { animation-delay: -.15s; }
+.wolk .blok.speelt .blok-play { opacity: 1; transform: scale(1.06); }
+.wolk .blok.speelt .blok-play svg { display: none; }
+.wolk .blok.speelt .blok-play .golf { display: inline-flex; }
+@media (max-width: 700px) { .wolk .blok-play { width: 54px; height: 54px; margin: -27px 0 0 -27px; } .wolk .blok-play svg { width: 24px; height: 24px; } }
