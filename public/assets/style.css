@@ -1034,3 +1034,25 @@ main > section:nth-of-type(odd):not(.oproep):not(.hero):not(.paginatitel) :is(.b
 .hero-festival .hero-mozaiek .tegel.speelt .tegel-luister { opacity: 1; transform: none; }
 .hero-festival .hero-mozaiek .tegel.speelt .tegel-luister svg { display: none; }
 .hero-festival .hero-mozaiek .tegel.speelt .tegel-luister .golf { display: inline-flex; }
+
+/* Luister nu: pil met koptelefoon, zelfde hoogte als de andere knoppen */
+.luistermodus-knop { width: auto; height: auto; border-radius: 99px; display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px 12px 18px; font: 700 var(--fs-klein, .9rem) "Jost", sans-serif; text-transform: uppercase; letter-spacing: .1em; }
+.luistermodus-knop svg { width: 20px; height: 20px; }
+
+/* Luistermodus: dezelfde vierkante foto's als de muur, eindeloos versleepbaar */
+.wolk-laag { position: absolute; inset: -80px; transform: rotate(-4deg); }
+.wolk .blok { position: absolute; left: 0; top: 0; margin: 5px; padding: 0; border: 0; border-radius: 14px; background: #333 center / cover no-repeat; cursor: inherit; overflow: hidden; filter: brightness(.6) saturate(.8); transition: filter .25s, box-shadow .25s; will-change: transform; }
+.wolk .blok:hover, .wolk .blok.gekozen { filter: none; box-shadow: 0 0 0 3px var(--groen); z-index: 2; }
+.wolk .blok-label { position: absolute; left: 8px; right: 8px; bottom: 8px; display: grid; gap: 2px; padding: 6px 10px; border-radius: 8px; background: var(--zwart); color: var(--wit); font-family: "Jost", sans-serif; text-align: left; line-height: 1.15; opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s; pointer-events: none; }
+.wolk .blok-label b { font-weight: 800; text-transform: uppercase; font-size: .85rem; letter-spacing: .03em; }
+.wolk .blok-label small { color: var(--groen); font-weight: 600; font-size: .78rem; }
+.wolk .blok-label .vlag-img { height: .8em; width: auto; border-radius: 2px; }
+.wolk .blok-luister { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px 5px 8px; border-radius: 99px; background: var(--groen) var(--textuur); background-size: 200px auto; color: var(--zwart); font: 700 .72rem "Jost", sans-serif; text-transform: uppercase; letter-spacing: .05em; box-shadow: inset 0 0 0 2px var(--zwart); opacity: 0; transform: translateY(-4px); transition: opacity .25s, transform .25s; pointer-events: none; }
+.wolk .blok-luister svg { width: 12px; height: 12px; fill: currentColor; }
+.wolk .blok-luister .golf { display: none; align-items: flex-end; gap: 2px; height: 12px; }
+.wolk .blok-luister .golf i { display: block; width: 2px; height: 100%; background: currentColor; border-radius: 1px; transform-origin: bottom; animation: golf .9s ease-in-out infinite; }
+.wolk .blok-luister .golf i:nth-child(2) { animation-delay: -.3s; } .wolk .blok-luister .golf i:nth-child(3) { animation-delay: -.6s; } .wolk .blok-luister .golf i:nth-child(4) { animation-delay: -.15s; }
+.wolk .blok:hover .blok-label, .wolk .blok:hover .blok-luister, .wolk .blok.gekozen .blok-label, .wolk .blok.gekozen .blok-luister { opacity: 1; transform: none; }
+.wolk .blok.speelt .blok-luister svg { display: none; }
+.wolk .blok.speelt .blok-luister .golf { display: inline-flex; }
+@media (pointer: coarse) { .wolk .blok .blok-label { opacity: 1; transform: none; padding: 4px 7px; } .wolk .blok-label b { font-size: .7rem; } .wolk .blok-label small { display: none; } }
