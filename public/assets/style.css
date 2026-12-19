@@ -924,3 +924,5 @@ html[data-modus="festival"] .nav li.alleen-normaal, html[data-modus="normaal"] .
 .tt-blok.tt-bal { background: var(--oker); color: var(--zwart); }
 .tent-bal { background: var(--oker); color: var(--zwart); }
 .tt-baankop-bal { color: #A86A12; }
+.tt-blok.tt-bal { background: var(--oker) url("/assets/img/achtergrond-oker.webp?v=2") repeat; background-size: 260px auto; }
+.tent-bal { background: var(--oker) url("/assets/img/achtergrond-oker.webp?v=2") repeat; background-size: 160px auto; }
