@@ -930,3 +930,13 @@ html[data-modus="festival"] .nav li.alleen-normaal, html[data-modus="normaal"] .
 :root { --groen-fel: #3E9E22; }
 .kop .btn-tickets, .btn-tickets, .btn-groen, .pil-tickets { background: var(--groen-fel); color: var(--wit); }
 .kop .btn-tickets:hover, .btn-tickets:hover, .btn-groen:hover, .pil-tickets:hover { background: var(--zwart); }
+/* Knoppen met patroon, afgestemd op de achtergrond (dec 2026):
+   op licht/foto = groen patroon met zwarte tekst; op groen (kop, groene secties, footer) = roest patroon met witte tekst */
+.btn-groen, .btn-tickets, .pil-tickets { background: var(--groen) var(--textuur); background-size: 300px auto; color: var(--zwart); box-shadow: inset 0 0 0 2px var(--zwart); }
+.kop .btn-tickets, .site-header .btn-groen, .site-header .btn-tickets, .vlak-groen .btn-groen, .vlak-groen .btn-zwart, .vlak-groen .btn-tickets, .site-footer .btn-groen, .site-footer .btn-zwart {
+  background: var(--rood) var(--textuur-roest); background-size: 300px auto; color: var(--wit); box-shadow: none; }
+.btn-groen:hover, .btn-tickets:hover, .pil-tickets:hover, .kop .btn-tickets:hover, .site-header .btn-groen:hover, .vlak-groen .btn-groen:hover, .vlak-groen .btn-zwart:hover { background: var(--zwart); color: var(--wit); }
+.mail-oproep .btn-groen, .mail-oproep .btn-zwart { background: var(--rood) var(--textuur-roest); background-size: 300px auto; color: var(--wit); box-shadow: none; }
+.mail-oproep .btn-groen:hover, .mail-oproep .btn-zwart:hover { background: var(--zwart); color: var(--wit); }
+main > section:nth-of-type(odd):not(.oproep):not(.hero):not(.paginatitel) :is(.btn-groen, .btn-zwart, .btn-tickets) { background: var(--rood) var(--textuur-roest); background-size: 300px auto; color: var(--wit); box-shadow: none; }
+main > section:nth-of-type(odd):not(.oproep):not(.hero):not(.paginatitel) :is(.btn-groen, .btn-zwart, .btn-tickets):hover { background: var(--zwart); color: var(--wit); }
