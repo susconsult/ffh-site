@@ -501,11 +501,13 @@ def hero_artiesten():
     def tegel(d, a):
         wanneer = d.capitalize() + (f' {a["tijd"]}' if a.get("tijd") else "")
         href = f"/{d}/#{artiest_id(a)}"
-        luister = (f'<button class="tegel-luister" type="button" tabindex="-1" data-yt="{e(a["youtube"])}" data-naam="{e(a["naam"])}" data-href="{href}">'
-                   f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><i class="golf" aria-hidden="true"><i></i><i></i><i></i><i></i></i><span>Luister</span></button>') if a.get("youtube") else ""
-        return (f'<div class="tegel" style="background-image:url({e(a["foto"])})"><a class="tegel-link" href="{href}" tabindex="-1" aria-label="{e(a["naam"])}"></a>'
-                f'{luister}<span class="tegel-label"><b>{e(a["naam"])} {vlag(a)}</b><small>{e(wanneer)} →</small></span></div>')
-    tegels = "".join(tegel(d, a) for d, a in acts if a.get("foto"))
+        return (f'<div class="tegel" style="background-image:url({e(a["foto"])})" data-yt="{e(a["youtube"])}" data-naam="{e(a["naam"])}" '
+                f'data-wanneer="{e(wanneer)}" data-href="{href}" data-vlag="{e(vlag(a))}">'
+                f'<a class="tegel-link" href="{href}" tabindex="-1" aria-label="{e(a["naam"])}"></a>'
+                f'<span class="tegel-luister" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><i class="golf"><i></i><i></i><i></i><i></i></i><span>Luister</span></span>'
+                f'<span class="tegel-label"><b>{e(a["naam"])} {vlag(a)}</b><small>{e(wanneer)}</small></span></div>')
+    # Enkel artiesten met een YouTube-filmpje komen in de fotomuur (Pieter, 20 dec 2026)
+    tegels = "".join(tegel(d, a) for d, a in acts if a.get("foto") and a.get("youtube"))
     mozaiek = f'<div class="hero-mozaiek" aria-hidden="true">{tegels}{tegels}</div>'
     def stuk(d, a):
         img = f'<img src="{e(a["foto"])}" alt="" width="720" height="720">' if a.get("foto") else ""
@@ -522,19 +524,21 @@ if(!matchMedia('(pointer:fine)').matches||matchMedia('(prefers-reduced-motion: r
 var b=0,x=0,y=0;h.classList.add('muis');h.addEventListener('mousemove',function(e){x=e.clientX;y=e.clientY;if(!b){b=1;requestAnimationFrame(function(){b=0;var q=h.getBoundingClientRect();
 h.style.setProperty('--mx',((x-q.left)/q.width*2-1).toFixed(3));h.style.setProperty('--my',((y-q.top)/q.height*2-1).toFixed(3));});}});
 h.addEventListener('mouseleave',function(){h.style.setProperty('--mx',0);h.style.setProperty('--my',0);});
-var sp,sp_yt,knop,tegel;function stop(){if(sp_yt){try{sp_yt.destroy();}catch(e){}sp_yt=null;}if(knop)knop.classList.remove('speelt');knop=tegel=null;if(sp){sp.querySelector('.ls-video').innerHTML='';sp.classList.remove('open');}}
+var sp,sp_yt,tegel;function stop(){if(sp_yt){try{sp_yt.destroy();}catch(e){}sp_yt=null;}h.querySelectorAll('.tegel.speelt').forEach(function(t){t.classList.remove('speelt');});tegel=null;if(sp){sp.querySelector('.ls-video').innerHTML='';sp.classList.remove('open');}}
 function api(f){if(window.YT&&YT.Player)return f();(window._ytq=window._ytq||[]).push(f);if(!window._ytl){window._ytl=1;var o=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=function(){if(o)o();(window._ytq||[]).forEach(function(g){g();});window._ytq=[];};var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);}}
-h.addEventListener('mouseover',function(ev){var t=ev.target.closest('.tegel');if(t&&tegel&&t!==tegel)stop();});
-h.addEventListener('click',function(ev){var k=ev.target.closest('.tegel-luister');if(!k)return;ev.preventDefault();if(k===knop){stop();return;}stop();
-if(!sp){sp=document.createElement('div');sp.className='luister-speler';sp.innerHTML='<div class="ls-kop"><b></b><a href="#">Naar de band →</a><button type="button" aria-label="Sluiten">×</button></div><div class="ls-video"></div>';document.body.appendChild(sp);sp.querySelector('button').addEventListener('click',stop);
+function maak(){sp=document.createElement('div');sp.className='luister-speler';sp.setAttribute('role','dialog');
+sp.innerHTML='<div class="ls-kop"><div class="ls-titel"><b></b><small></small></div><button type="button" class="ls-sluit" aria-label="Sluiten">×</button></div><div class="ls-video"></div><a class="ls-meer" href="#">Meer over deze band <span aria-hidden="true">→</span></a>';
+document.body.appendChild(sp);sp.querySelector('.ls-sluit').addEventListener('click',stop);
 var kop=sp.querySelector('.ls-kop'),dx,dy;kop.addEventListener('pointerdown',function(e){if(e.target.closest('a,button'))return;var r=sp.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;kop.setPointerCapture(e.pointerId);sp.classList.add('sleep');});
 kop.addEventListener('pointermove',function(e){if(!sp.classList.contains('sleep'))return;var x=Math.max(0,Math.min(innerWidth-sp.offsetWidth,e.clientX-dx)),y=Math.max(0,Math.min(innerHeight-sp.offsetHeight,e.clientY-dy));sp.style.left=x+'px';sp.style.top=y+'px';sp.style.bottom='auto';});
-kop.addEventListener('pointerup',function(){sp.classList.remove('sleep');});}
-knop=k;tegel=k.closest('.tegel');sp.querySelector('b').textContent=k.dataset.naam;sp.querySelector('a').href=k.dataset.href;
-var v=document.createElement('div');sp.querySelector('.ls-video').appendChild(v);sp.classList.add('open');var mijn=k;
-api(function(){if(knop!==mijn)return;sp_yt=new YT.Player(v,{videoId:k.dataset.yt,host:'https://www.youtube-nocookie.com',playerVars:{autoplay:1,rel:0,playsinline:1,modestbranding:1},
-events:{onReady:function(e){var d=e.target.getDuration();if(d>0)e.target.seekTo(Math.floor(d/3),true);e.target.playVideo();},
-onStateChange:function(e){if(knop!==mijn)return;mijn.classList.toggle('speelt',e.data===1);}}});});});})();</script>"""
+kop.addEventListener('pointerup',function(){sp.classList.remove('sleep');});addEventListener('keydown',function(e){if(e.key==='Escape')stop();});}
+h.addEventListener('click',function(ev){var t=ev.target.closest('.tegel');if(!t)return;ev.preventDefault();var d=t.dataset;
+if(t===tegel||(tegel&&tegel.dataset.yt===d.yt&&tegel.dataset.naam===d.naam)){stop();return;}stop();if(!sp)maak();tegel=t;
+sp.querySelector('.ls-titel b').innerHTML=d.naam.replace(/</g,'&lt;')+' '+d.vlag;sp.querySelector('.ls-titel small').textContent=d.wanneer;sp.querySelector('.ls-meer').href=d.href;
+var v=document.createElement('div');sp.querySelector('.ls-video').appendChild(v);sp.classList.add('open');var mijn=t;
+api(function(){if(tegel!==mijn)return;sp_yt=new YT.Player(v,{videoId:d.yt,host:'https://www.youtube-nocookie.com',playerVars:{autoplay:1,rel:0,playsinline:1,modestbranding:1},
+events:{onReady:function(e){var du=e.target.getDuration();if(du>0)e.target.seekTo(Math.floor(du/3),true);e.target.playVideo();},
+onStateChange:function(e){if(tegel!==mijn)return;mijn.classList.toggle('speelt',e.data===1);}}});});});})();</script>"""
     return mozaiek + lint + script
 
 
