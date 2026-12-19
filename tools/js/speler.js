@@ -16,39 +16,40 @@
   function meld() { document.dispatchEvent(new CustomEvent('ffh-speler', { detail: { yt: huidig && huidig.yt, speelt: speelt, laadt: laadt } })); }
   function maak() {
     sp = document.createElement('div'); sp.className = 'luister-speler'; sp.setAttribute('role', 'dialog');
-    sp.innerHTML = '<div class="ls-kop"><div class="ls-titel"><b></b><small></small></div><button type="button" class="ls-sluit" aria-label="Stoppen en sluiten">×</button></div>' +
-      '<div class="ls-video"></div><a class="ls-meer" href="#">Meer over deze band <span aria-hidden="true">→</span></a>' +
-      '<button type="button" class="ls-tab" aria-label="Speler terughalen"><i class="golf" aria-hidden="true"><i></i><i></i><i></i><i></i></i><span aria-hidden="true">‹</span></button>';
+    sp.innerHTML = '<div class="ls-kop"><div class="ls-titel"><b></b><small></small></div><button type="button" class="ls-min" aria-label="Minimaliseren" title="Minimaliseren">–</button><button type="button" class="ls-sluit" aria-label="Stoppen en sluiten" title="Stoppen">×</button></div>' +
+      '<div class="ls-video"></div><a class="ls-meer" href="#">Meer over deze band <span aria-hidden="true">→</span></a>';
     document.body.appendChild(sp);
     sp.querySelector('.ls-sluit').addEventListener('click', stop);
     var kop = sp.querySelector('.ls-kop'), dx, dy;
     // Slepen; tegen de zijkant duwen = wegstoppen als klein tabje (zoals de mini-speler van YouTube)
+    var bewogen = 0;
     kop.addEventListener('pointerdown', function (e) {
       if (e.target.closest('a,button')) return;
-      var r = sp.getBoundingClientRect(); dx = e.clientX - r.left; dy = e.clientY - r.top;
-      kop.setPointerCapture(e.pointerId); sp.classList.add('sleep');
+      var r = sp.getBoundingClientRect(); dx = e.clientX - r.left; dy = e.clientY - r.top; bewogen = 0;
+      sp.setPointerCapture(e.pointerId); sp.classList.add('sleep');
     });
-    kop.addEventListener('pointermove', function (e) {
+    sp.addEventListener('pointermove', function (e) {
       if (!sp.classList.contains('sleep')) return;
       var x = e.clientX - dx, y = Math.max(0, Math.min(innerHeight - sp.offsetHeight, e.clientY - dy));
       sp.style.left = x + 'px'; sp.style.top = y + 'px'; sp.style.bottom = 'auto'; sp.style.right = 'auto';
     });
-    kop.addEventListener('pointerup', function () {
+    function los() {
+      if (!sp.classList.contains('sleep')) return;
       sp.classList.remove('sleep');
       var r = sp.getBoundingClientRect(), rand = Math.min(60, r.width * .25);
-      if (r.left < -rand) verstop('l'); else if (r.right > innerWidth + rand) verstop('r');
+      if (r.left < -rand || r.right > innerWidth + rand) { verstop(); sp.style.left = Math.max(0, Math.min(innerWidth - r.width, r.left)) + 'px'; }
       else sp.style.left = Math.max(0, Math.min(innerWidth - r.width, r.left)) + 'px';
-    });
-    sp.querySelector('.ls-tab').addEventListener('click', terug);
+    }
+    sp.addEventListener('pointerup', los); sp.addEventListener('pointercancel', los);
+    sp.querySelector('.ls-min').addEventListener('click', verstop);
+    // Geminimaliseerd: klein rond bolletje aan de rechterrand (foto + geluidsgolf); tik = speler terug
+    bol = document.createElement('button'); bol.type = 'button'; bol.className = 'ls-bol'; bol.setAttribute('aria-label', 'Speler terughalen');
+    bol.innerHTML = '<i class="golf" aria-hidden="true"><i></i><i></i><i></i><i></i></i>';
+    document.body.appendChild(bol); bol.addEventListener('click', terug);
   }
-  function verstop(kant) {
-    var w = sp.offsetWidth; sp.classList.remove('weg-l', 'weg-r'); sp.classList.add('weg', 'weg-' + kant);
-    sp.style.left = (kant === 'l' ? -(w - 34) : innerWidth - 34) + 'px';
-  }
-  function terug() {
-    var kant = sp.classList.contains('weg-l') ? 'l' : 'r', w = sp.offsetWidth;
-    sp.classList.remove('weg', 'weg-l', 'weg-r');
-    sp.style.left = (kant === 'l' ? 12 : innerWidth - w - 12) + 'px';
+  var bol;
+  function verstop() { if (!sp || !huidig) return; sp.classList.add('mini'); bol.style.backgroundImage = huidig.foto ? huidig.foto : ''; bol.classList.add('toon'); }
+  function terug() { if (!sp) return; sp.classList.remove('mini'); if (bol) bol.classList.remove('toon');
   }
   // Eén speler die vooraf klaarstaat: zo start een tik op play meteen (op gsm moet afspelen binnen de tik gebeuren)
   var klaar = false, wacht = null, gezocht = false;
@@ -73,7 +74,7 @@
   function stop() {
     if (yt && klaar) { try { yt.stopVideo(); } catch (e) {} }
     wacht = null; huidig = null; speelt = false; laadt = false;
-    if (sp) sp.classList.remove('open', 'weg', 'weg-l', 'weg-r');
+    if (sp) sp.classList.remove('open', 'mini'); if (bol) bol.classList.remove('toon');
     meld();
   }
   function speel(d) {
@@ -83,7 +84,7 @@
     sp.querySelector('.ls-titel small').textContent = d.wanneer || '';
     sp.querySelector('.ls-meer').href = d.href;
     sp.classList.add('open'); meld();
-    if (sp.classList.contains('weg')) terug();
+    if (sp.classList.contains('mini')) terug();
     if (yt && klaar) start(d);          // binnen de tik: mag ook op gsm met geluid
     else { wacht = d; api(maakSpeler); } // eerste keer op desktop: speler nog laden
   }
