@@ -216,6 +216,9 @@ p { margin: 0 0 1em; }
 .winkel { min-height: 420px; }
 /* Whiskytasting verborgen in het categorie-overzicht (categorie 142997555), wel bereikbaar via /whiskytasting */
 .winkel .grid-category--id-142997555 { display: none !important; }
+/* "Uitgelichte producten" op de winkelhome verborgen: events (whiskywandeling e.d.) enkel via rechtstreekse link (dec 2026) */
+.winkel .ec-page-title__featured-products,
+.winkel .ec-filters__products:has(.ec-page-title__featured-products) > .grid__wrap-inner { display: none !important; }
 
 /* ---------- Hero ---------- */
 .hero { position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center; min-height: clamp(340px, 52vw, 520px); padding: 40px 20px; text-align: center; background: var(--zwart) url("/assets/img/hero-bedankt.webp") center / cover no-repeat; }
