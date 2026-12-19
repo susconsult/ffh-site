@@ -58,7 +58,7 @@
    Eén speler voor de hele site: window.FFH.speel({yt,naam,wanneer,href,vlag}) / FFH.stop() */
 (function () {
   if (window.FFH) return;
-  var sp, yt, huidig = null, speelt = false;
+  var sp, yt, huidig = null, speelt = false, laadt = false;
   function api(f) {
     if (window.YT && YT.Player) return f();
     (window._ytq = window._ytq || []).push(f);
@@ -69,7 +69,7 @@
       var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
     }
   }
-  function meld() { document.dispatchEvent(new CustomEvent('ffh-speler', { detail: { yt: huidig && huidig.yt, speelt: speelt } })); }
+  function meld() { document.dispatchEvent(new CustomEvent('ffh-speler', { detail: { yt: huidig && huidig.yt, speelt: speelt, laadt: laadt } })); }
   function maak() {
     sp = document.createElement('div'); sp.className = 'luister-speler'; sp.setAttribute('role', 'dialog');
     sp.innerHTML = '<div class="ls-kop"><div class="ls-titel"><b></b><small></small></div><button type="button" class="ls-sluit" aria-label="Stoppen en sluiten">×</button></div>' +
@@ -91,13 +91,13 @@
   }
   function stop() {
     if (yt) { try { yt.destroy(); } catch (e) {} yt = null; }
-    huidig = null; speelt = false;
+    huidig = null; speelt = false; laadt = false;
     if (sp) { sp.querySelector('.ls-video').innerHTML = ''; sp.classList.remove('open'); }
     meld();
   }
   function speel(d) {
     if (huidig && huidig.yt === d.yt) { stop(); return; }
-    stop(); if (!sp) maak(); huidig = d;
+    stop(); if (!sp) maak(); huidig = d; laadt = true; meld();
     sp.querySelector('.ls-titel b').innerHTML = String(d.naam).replace(/</g, '&lt;') + ' ' + (d.vlag || '');
     sp.querySelector('.ls-titel small').textContent = d.wanneer || '';
     sp.querySelector('.ls-meer').href = d.href;
@@ -110,14 +110,14 @@
         playerVars: { autoplay: 1, rel: 0, playsinline: 1, modestbranding: 1 },
         events: {
           onReady: function (e) { var du = e.target.getDuration(); if (du > 0) e.target.seekTo(Math.floor(du / 5), true); e.target.playVideo(); },
-          onStateChange: function (e) { if (huidig !== mijn) return; speelt = e.data === 1; meld(); }
+          onStateChange: function (e) { if (huidig !== mijn) return; speelt = e.data === 1; if (speelt) laadt = false; else if (e.data === 3) laadt = true; meld(); }
         }
       });
     });
   }
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && huidig && !document.querySelector('.hero-festival.luistermodus')) stop(); });
   api.voorladen = function () { api(function () {}); };
-  window.FFH = { speel: speel, stop: stop, voorladen: api.voorladen, status: function () { return huidig && { yt: huidig.yt, speelt: speelt }; } };
+  window.FFH = { speel: speel, stop: stop, voorladen: api.voorladen, status: function () { return huidig && { yt: huidig.yt, speelt: speelt, laadt: laadt }; } };
 
 })();
 
@@ -131,7 +131,7 @@
   function data(el) { var d = el.dataset; return { yt: d.yt, naam: d.naam, wanneer: d.wanneer, href: d.href, vlag: d.vlag }; }
   function markeer() {
     var s = window.FFH && FFH.status();
-    h.querySelectorAll('[data-yt]').forEach(function (t) { t.classList.toggle('speelt', !!(s && s.speelt && t.dataset.yt === s.yt)); t.classList.toggle('gekozen', !!(s && t.dataset.yt === s.yt)); });
+    h.querySelectorAll('[data-yt]').forEach(function (t) { t.classList.toggle('speelt', !!(s && s.speelt && t.dataset.yt === s.yt)); t.classList.toggle('gekozen', !!(s && t.dataset.yt === s.yt)); t.classList.toggle('laadt', !!(s && s.laadt && t.dataset.yt === s.yt)); });
   }
   document.addEventListener('ffh-speler', function () { if (document.body.contains(h)) markeer(); });
   markeer();
@@ -179,7 +179,7 @@
       var el = document.createElement('button'); el.type = 'button'; el.className = 'blok';
       el.style.backgroundImage = d.foto; el.style.width = el.style.height = (S - 10) + 'px';
       ['yt', 'naam', 'wanneer', 'href', 'vlag'].forEach(function (s) { el.dataset[s] = d[s]; });
-      el.innerHTML = '<span class="blok-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><i class="golf"><i></i><i></i><i></i><i></i></i></span>' +
+      el.innerHTML = '<span class="blok-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><i class="golf"><i></i><i></i><i></i><i></i></i><i class="laad"></i></span>' +
         '<span class="blok-label"><b>' + d.naam.replace(/</g, '&lt;') + ' ' + d.vlag + '</b><small>' + d.wanneer + '</small></span>';
       el.setAttribute('aria-label', 'Luister naar ' + d.naam);
       laag.appendChild(el); bollen.push({ el: el, c: c, r: r });

@@ -2,7 +2,7 @@
    Eén speler voor de hele site: window.FFH.speel({yt,naam,wanneer,href,vlag}) / FFH.stop() */
 (function () {
   if (window.FFH) return;
-  var sp, yt, huidig = null, speelt = false;
+  var sp, yt, huidig = null, speelt = false, laadt = false;
   function api(f) {
     if (window.YT && YT.Player) return f();
     (window._ytq = window._ytq || []).push(f);
@@ -13,7 +13,7 @@
       var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
     }
   }
-  function meld() { document.dispatchEvent(new CustomEvent('ffh-speler', { detail: { yt: huidig && huidig.yt, speelt: speelt } })); }
+  function meld() { document.dispatchEvent(new CustomEvent('ffh-speler', { detail: { yt: huidig && huidig.yt, speelt: speelt, laadt: laadt } })); }
   function maak() {
     sp = document.createElement('div'); sp.className = 'luister-speler'; sp.setAttribute('role', 'dialog');
     sp.innerHTML = '<div class="ls-kop"><div class="ls-titel"><b></b><small></small></div><button type="button" class="ls-sluit" aria-label="Stoppen en sluiten">×</button></div>' +
@@ -35,13 +35,13 @@
   }
   function stop() {
     if (yt) { try { yt.destroy(); } catch (e) {} yt = null; }
-    huidig = null; speelt = false;
+    huidig = null; speelt = false; laadt = false;
     if (sp) { sp.querySelector('.ls-video').innerHTML = ''; sp.classList.remove('open'); }
     meld();
   }
   function speel(d) {
     if (huidig && huidig.yt === d.yt) { stop(); return; }
-    stop(); if (!sp) maak(); huidig = d;
+    stop(); if (!sp) maak(); huidig = d; laadt = true; meld();
     sp.querySelector('.ls-titel b').innerHTML = String(d.naam).replace(/</g, '&lt;') + ' ' + (d.vlag || '');
     sp.querySelector('.ls-titel small').textContent = d.wanneer || '';
     sp.querySelector('.ls-meer').href = d.href;
@@ -54,13 +54,13 @@
         playerVars: { autoplay: 1, rel: 0, playsinline: 1, modestbranding: 1 },
         events: {
           onReady: function (e) { var du = e.target.getDuration(); if (du > 0) e.target.seekTo(Math.floor(du / 5), true); e.target.playVideo(); },
-          onStateChange: function (e) { if (huidig !== mijn) return; speelt = e.data === 1; meld(); }
+          onStateChange: function (e) { if (huidig !== mijn) return; speelt = e.data === 1; if (speelt) laadt = false; else if (e.data === 3) laadt = true; meld(); }
         }
       });
     });
   }
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && huidig && !document.querySelector('.hero-festival.luistermodus')) stop(); });
   api.voorladen = function () { api(function () {}); };
-  window.FFH = { speel: speel, stop: stop, voorladen: api.voorladen, status: function () { return huidig && { yt: huidig.yt, speelt: speelt }; } };
+  window.FFH = { speel: speel, stop: stop, voorladen: api.voorladen, status: function () { return huidig && { yt: huidig.yt, speelt: speelt, laadt: laadt }; } };
 
 })();

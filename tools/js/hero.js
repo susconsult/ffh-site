@@ -8,7 +8,7 @@
   function data(el) { var d = el.dataset; return { yt: d.yt, naam: d.naam, wanneer: d.wanneer, href: d.href, vlag: d.vlag }; }
   function markeer() {
     var s = window.FFH && FFH.status();
-    h.querySelectorAll('[data-yt]').forEach(function (t) { t.classList.toggle('speelt', !!(s && s.speelt && t.dataset.yt === s.yt)); t.classList.toggle('gekozen', !!(s && t.dataset.yt === s.yt)); });
+    h.querySelectorAll('[data-yt]').forEach(function (t) { t.classList.toggle('speelt', !!(s && s.speelt && t.dataset.yt === s.yt)); t.classList.toggle('gekozen', !!(s && t.dataset.yt === s.yt)); t.classList.toggle('laadt', !!(s && s.laadt && t.dataset.yt === s.yt)); });
   }
   document.addEventListener('ffh-speler', function () { if (document.body.contains(h)) markeer(); });
   markeer();
@@ -56,7 +56,7 @@
       var el = document.createElement('button'); el.type = 'button'; el.className = 'blok';
       el.style.backgroundImage = d.foto; el.style.width = el.style.height = (S - 10) + 'px';
       ['yt', 'naam', 'wanneer', 'href', 'vlag'].forEach(function (s) { el.dataset[s] = d[s]; });
-      el.innerHTML = '<span class="blok-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><i class="golf"><i></i><i></i><i></i><i></i></i></span>' +
+      el.innerHTML = '<span class="blok-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><i class="golf"><i></i><i></i><i></i><i></i></i><i class="laad"></i></span>' +
         '<span class="blok-label"><b>' + d.naam.replace(/</g, '&lt;') + ' ' + d.vlag + '</b><small>' + d.wanneer + '</small></span>';
       el.setAttribute('aria-label', 'Luister naar ' + d.naam);
       laag.appendChild(el); bollen.push({ el: el, c: c, r: r });

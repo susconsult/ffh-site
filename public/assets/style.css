@@ -1080,3 +1080,11 @@ main > section:nth-of-type(odd):not(.oproep):not(.hero):not(.paginatitel) :is(.b
 @media (max-width: 700px) { .wolk .blok-play { width: 54px; height: 54px; margin: -27px 0 0 -27px; } .wolk .blok-play svg { width: 24px; height: 24px; } }
 /* Normale modus: hover licht duidelijker op zodat je wil klikken */
 .hero-festival .hero-mozaiek .tegel:hover, .hero-festival .hero-mozaiek .tegel:focus-visible { filter: brightness(1) saturate(1.05); transform: scale(1.03); box-shadow: 0 0 0 2px rgba(162,205,79,.7); z-index: 1; }
+
+/* Laden: draaiende ring in de play-knop tussen klik en spelen */
+.wolk .blok-play .laad { display: none; position: absolute; inset: -6px; border-radius: 50%; border: 4px solid rgba(162,205,79,.25); border-top-color: var(--groen); animation: laden .8s linear infinite; }
+@keyframes laden { to { transform: rotate(360deg); } }
+.wolk .blok.laadt .blok-play { opacity: 1; transform: scale(1.06); }
+.wolk .blok.laadt .blok-play .laad { display: block; }
+.wolk .blok.laadt .blok-play svg { opacity: .35; }
+.wolk .blok.laadt.speelt .blok-play .laad { display: none; }
