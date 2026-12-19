@@ -33,7 +33,7 @@
   var kijker, wolk, bollen = [], ox = 0, oy = 0, vx = 0, vy = 0, sleept = false, bewogen = 0, lx, ly, lt, raf, S, cols, rows, W, H, dW, dH;
   function bouw() {
     wolk = document.createElement('div'); wolk.className = 'wolk';
-    wolk.innerHTML = '<div class="wolk-laag"></div><button type="button" class="wolk-sluit">× Sluiten</button><p class="wolk-hint">Sleep rond · klik op een band om te luisteren</p>';
+    wolk.innerHTML = '<div class="wolk-laag"></div><div class="wolk-balk" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H5v-1a7 7 0 0 1 14 0v1h-2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg><span><b>Luistermodus</b><small>Sleep rond · klik op een band</small></span><button type="button" class="wolk-sluit">Sluiten</button></div>';
     var lint = h.querySelector('.linten'); wolk.style.bottom = (lint ? lint.offsetHeight : 0) + 'px';
     h.appendChild(wolk);
     var laag = wolk.querySelector('.wolk-laag');
@@ -63,7 +63,7 @@
     }
     wolk.querySelector('.wolk-sluit').addEventListener('click', uit);
     wolk.addEventListener('pointerdown', function (e) {
-      if (e.target.closest('.wolk-sluit')) return;
+      if (e.target.closest('.wolk-balk')) return;
       sleept = true; bewogen = 0; lx = e.clientX; ly = e.clientY; lt = performance.now(); vx = vy = 0; wolk.setPointerCapture(e.pointerId); wolk.classList.add('sleep');
     });
     wolk.addEventListener('pointermove', function (e) {
