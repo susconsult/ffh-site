@@ -284,6 +284,14 @@ def kleur_secties(body):
 
 
 def page(meta, body):
+    html = _page(meta, body)
+    # Festivalmodus: elke Tickets-link gaat rechtstreeks naar de categorie Festival in de winkel
+    if FESTIVAL and not PREVIEW:
+        html = html.replace('href="/tickets/"', f'href="{TICKETS_FESTIVAL}"')
+    return html
+
+
+def _page(meta, body):
     title = meta["title"]
     full_title = "Folkfestival Ham" if title == "Folkfestival Ham" else f"{title} – Folkfestival Ham"
     robots = '\n  <meta name="robots" content="noindex">' if meta.get("noindex") else ""
@@ -360,7 +368,7 @@ def artiest_id(a):
     return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
 
 
-TICKETS_FESTIVAL = "/tickets/#!/Festival/c/126605753"
+TICKETS_FESTIVAL = "/tickets/Festival-c126605753"
 
 ICON["klok"] = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.2 3.1.8-1.2-4.5-2.7z"/></svg>'
 ICON["bal"] = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm0-12a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>'
