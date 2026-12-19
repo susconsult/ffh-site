@@ -216,6 +216,8 @@ p { margin: 0 0 1em; }
 .winkel { min-height: 420px; }
 /* Whiskytasting verborgen in het categorie-overzicht (categorie 142997555), wel bereikbaar via /whiskytasting */
 .winkel .grid-category--id-142997555 { display: none !important; }
+/* Concerten (126605256) bevat enkel de whiskywandeling: ook verborgen, enkel via rechtstreekse link (dec 2026) */
+.winkel .grid-category--id-126605256 { display: none !important; }
 /* "Uitgelichte producten" op de winkelhome verborgen: events (whiskywandeling e.d.) enkel via rechtstreekse link (dec 2026) */
 .winkel .ec-page-title__featured-products,
 .winkel .ec-filters__products:has(.ec-page-title__featured-products) > .grid__wrap-inner { display: none !important; }
