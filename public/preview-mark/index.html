@@ -69,6 +69,7 @@ document.body.appendChild(sp);sp.querySelector('.ls-sluit').addEventListener('cl
 var kop=sp.querySelector('.ls-kop'),dx,dy;kop.addEventListener('pointerdown',function(e){if(e.target.closest('a,button'))return;var r=sp.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;kop.setPointerCapture(e.pointerId);sp.classList.add('sleep');});
 kop.addEventListener('pointermove',function(e){if(!sp.classList.contains('sleep'))return;var x=Math.max(0,Math.min(innerWidth-sp.offsetWidth,e.clientX-dx)),y=Math.max(0,Math.min(innerHeight-sp.offsetHeight,e.clientY-dy));sp.style.left=x+'px';sp.style.top=y+'px';sp.style.bottom='auto';});
 kop.addEventListener('pointerup',function(){sp.classList.remove('sleep');});addEventListener('keydown',function(e){if(e.key==='Escape')stop();});}
+h.addEventListener('mouseenter',function(){api(function(){});},{once:true});
 h.addEventListener('click',function(ev){var t=ev.target.closest('.tegel');if(!t)return;ev.preventDefault();var d=t.dataset;
 if(t===tegel||(tegel&&tegel.dataset.yt===d.yt&&tegel.dataset.naam===d.naam)){stop();return;}stop();if(!sp)maak();tegel=t;
 sp.querySelector('.ls-titel b').innerHTML=d.naam.replace(/</g,'&lt;')+' '+d.vlag;sp.querySelector('.ls-titel small').textContent=d.wanneer;sp.querySelector('.ls-meer').href=d.href;
