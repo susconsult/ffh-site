@@ -724,10 +724,7 @@ def preview_mark():
     MENU = [("programma", "Festival", f"/{DAGEN[0]}/"), ("over-ons", "Over ons", "/over-ons/"),
             ("praktisch", "Praktisch", "/praktisch/"), ("vrijwilligers", "Vrijwilligers", "/vrijwilligers/")]
     pad = PREVIEW_MARK["pad"]
-    balk = ('<div class="preview-balk"><strong>Preview line-up 2027</strong>'
-            '<span>Niet publiek, enkel om na te kijken.</span>'
-            '<span>Alle teksten zijn nog na te lezen.</span>'
-            '<span class="aan-te-vullen">Roze = nog te bevestigen</span></div>')
+    balk = ""  # roze previewbalk weggelaten (Pieter, 20 dec 2026)
     try:
         meta, body = read(PAGES / "home-festival.html")
         paginas = [(dict(meta, path=f"{pad}/"), body)] + [dagpagina(d) for d in DAGEN]

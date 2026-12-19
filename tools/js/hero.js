@@ -8,7 +8,7 @@
   function data(el) { var d = el.dataset; return { yt: d.yt, naam: d.naam, wanneer: d.wanneer, href: d.href, vlag: d.vlag }; }
   function markeer() {
     var s = window.FFH && FFH.status();
-    h.querySelectorAll('[data-yt]').forEach(function (t) { t.classList.toggle('speelt', !!(s && s.speelt && t.dataset.yt === s.yt)); t.classList.toggle('gekozen', !!(s && t.dataset.yt === s.yt)); t.classList.toggle('laadt', !!(s && s.laadt && t.dataset.yt === s.yt)); });
+    [].slice.call(h.querySelectorAll('[data-yt]')).concat(wolk ? [].slice.call(wolk.querySelectorAll('[data-yt]')) : []).forEach(function (t) { t.classList.toggle('speelt', !!(s && s.speelt && t.dataset.yt === s.yt)); t.classList.toggle('gekozen', !!(s && t.dataset.yt === s.yt)); t.classList.toggle('laadt', !!(s && s.laadt && t.dataset.yt === s.yt)); });
   }
   document.addEventListener('ffh-speler', function () { if (document.body.contains(h)) markeer(); });
   markeer();
@@ -34,25 +34,25 @@
   function bouw() {
     wolk = document.createElement('div'); wolk.className = 'wolk';
     wolk.innerHTML = '<div class="wolk-laag"></div><div class="wolk-balk" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H5v-1a7 7 0 0 1 14 0v1h-2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg><span><b>Luistermodus</b><small>Sleep rond · klik op een band</small></span><button type="button" class="wolk-sluit">Sluiten</button></div>';
-    var lint = h.querySelector('.linten'); wolk.style.bottom = (lint ? lint.offsetHeight : 0) + 'px';
-    h.appendChild(wolk);
+    document.body.appendChild(wolk); document.documentElement.classList.add('luister-vol');
     var laag = wolk.querySelector('.wolk-laag');
     W = laag.clientWidth; H = laag.clientHeight;
-    // Raster zo kiezen dat elke band liefst maar één keer in beeld komt: zo weinig vakjes als er bands zijn,
-    // en de vakjes groot genoeg dat het raster altijd één rij/kolom groter is dan het scherm (voor het rondwikkelen)
-    var N = bands.length, best = null;
-    for (var cc = 2; cc <= N; cc++) { var rr = Math.ceil(N / cc); if (rr < 2) continue; var ov = cc * rr - N, s2 = Math.max(W / (cc - 1), H / (rr - 1)) * (ov > 1 ? 1 + ov * .25 : 1); if (!best || s2 < best[2]) best = [cc, rr, s2]; }
-    best[2] = Math.max(W / (best[0] - 1), H / (best[1] - 1));
-    cols = best[0]; rows = best[1]; S = Math.ceil(best[2]); dW = cols * S; dH = rows * S;
-    var volg = mix(bands.slice()), extra = mix(bands.slice()), k = 0;
+    // Vaste kaartgrootte; dezelfde band staat telkens zo ver mogelijk uit elkaar (patroon gekozen op de grootste minimale afstand)
+    var N = bands.length; S = innerWidth < 600 ? 110 : innerWidth < 1100 ? 260 : 300;
+    // Raster = veelvoud van het aantal bands in beide richtingen, zodat het patroon naadloos rondwikkelt.
+    // Elke rij schuift b plaatsen op; we kiezen de b waarbij er in een schermvol zo weinig mogelijk dubbels staan.
+    var vc = Math.ceil(innerWidth / S) + 1, vr = Math.ceil(innerHeight / S) + 1;
+    cols = N * Math.max(1, Math.ceil((Math.ceil(W / S) + 1) / N)); rows = N * Math.max(1, Math.ceil((Math.ceil(H / S) + 1) / N));
+    dW = cols * S; dH = rows * S;
+    var bestPat = [1, 1], bestScore = 1e9;
+    for (var bb = 1; bb < N; bb++) {
+      var slechtst = 0;
+      for (var oy0 = 0; oy0 < N; oy0++) { var tel = {}, dub = 0; for (var r1 = 0; r1 < vr; r1++) for (var c1 = 0; c1 < vc; c1++) { var q = (c1 + (r1 + oy0) * bb) % N; if (tel[q]) dub++; tel[q] = 1; } slechtst = Math.max(slechtst, dub); }
+      if (slechtst < bestScore) { bestScore = slechtst; bestPat = [1, bb]; }
+    }
+    var volg = mix(bands.slice());
     for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
-      var d;
-      if (k < N) d = volg[k];
-      else { // extra vakje: kies de band die in het rondwikkelende raster het verst weg staat
-        var bestD = -1; for (var q = 0; q < N; q++) { var qc = q % cols, qr = Math.floor(q / cols), ddx = Math.min(Math.abs(qc - c), cols - Math.abs(qc - c)), ddy = Math.min(Math.abs(qr - r), rows - Math.abs(qr - r)), afst = ddx * ddx + ddy * ddy;
-          for (var z = N; z < k; z++) { var zc = z % cols, zr = Math.floor(z / cols); if (bollen[z] && bollen[z].el.dataset.naam === volg[q].naam && bollen[z].el.dataset.wanneer === volg[q].wanneer) afst = -1; }
-          if (afst > bestD) { bestD = afst; d = volg[q]; } } }
-      k++;
+      var d = volg[(c * bestPat[0] + r * bestPat[1]) % N];
       var el = document.createElement('button'); el.type = 'button'; el.className = 'blok';
       el.style.backgroundImage = d.foto; el.style.width = el.style.height = (S - 10) + 'px';
       ['yt', 'naam', 'wanneer', 'href', 'vlag'].forEach(function (s) { el.dataset[s] = d[s]; });
@@ -77,8 +77,6 @@
     });
     wolk.addEventListener('wheel', function (e) { e.preventDefault(); ox -= e.deltaX; oy -= e.deltaY; vx = vy = 0; }, { passive: false });
     markeer(); teken();
-    // Volledig weggescrold van de fotomuur? Dan sluit de luistermodus vanzelf (de muziek speelt door)
-    if ('IntersectionObserver' in window) { kijker = new IntersectionObserver(function (e) { if (!e[0].isIntersecting) uit(); }); kijker.observe(h); }
   }
   function mod(a, b) { return ((a % b) + b) % b; }
   function teken() {
@@ -91,7 +89,7 @@
   }
   function knop() { return h.querySelector('.luistermodus-knop'); }
   function aan() { if (wolk) return; h.classList.add('luistermodus'); knop().setAttribute('aria-pressed', 'true'); bouw(); FFH.voorladen(); }
-  function uit() { if (kijker) { kijker.disconnect(); kijker = null; } cancelAnimationFrame(raf); if (wolk) wolk.remove(); wolk = null; bollen = []; h.classList.remove('luistermodus'); knop().setAttribute('aria-pressed', 'false'); }
+  function uit() { if (kijker) { kijker.disconnect(); kijker = null; } cancelAnimationFrame(raf); if (wolk) wolk.remove(); wolk = null; document.documentElement.classList.remove('luister-vol'); bollen = []; h.classList.remove('luistermodus'); knop().setAttribute('aria-pressed', 'false'); }
   h.addEventListener('click', function (e) { if (e.target.closest('.luistermodus-knop')) aan(); });
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && wolk) uit(); });
 })();

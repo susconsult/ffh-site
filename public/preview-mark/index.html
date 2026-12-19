@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="/sus-credit.css?v=5">
 </head>
 <body>
-<div class="preview-balk"><strong>Preview line-up 2027</strong><span>Niet publiek, enkel om na te kijken.</span><span>Alle teksten zijn nog na te lezen.</span><span class="aan-te-vullen">Roze = nog te bevestigen</span></div>
+
 
 <a class="skip" href="#inhoud">Ga naar de inhoud</a>
 <header class="site-header">
@@ -89,34 +89,44 @@
     });
     kop.addEventListener('pointerup', function () { sp.classList.remove('sleep'); });
   }
+  // Eén speler die vooraf klaarstaat: zo start een tik op play meteen (op gsm moet afspelen binnen de tik gebeuren)
+  var klaar = false, wacht = null, gezocht = false;
+  function maakSpeler() {
+    if (yt || !window.YT || !YT.Player) return;
+    if (!sp) maak();
+    var v = document.createElement('div'); sp.querySelector('.ls-video').appendChild(v);
+    yt = new YT.Player(v, {
+      host: 'https://www.youtube-nocookie.com', width: '100%', height: '100%',
+      playerVars: { rel: 0, playsinline: 1, modestbranding: 1 },
+      events: {
+        onReady: function () { klaar = true; if (wacht) { var w = wacht; wacht = null; start(w); } },
+        onStateChange: function (e) {
+          if (!huidig) return;
+          if (e.data === 1 && !gezocht) { gezocht = true; var du = yt.getDuration(); if (du > 10) yt.seekTo(Math.floor(du / 5), true); }
+          speelt = e.data === 1; if (speelt) laadt = false; else if (e.data === 3 || e.data === -1) laadt = true; meld();
+        }
+      }
+    });
+  }
+  function start(d) { gezocht = false; yt.loadVideoById({ videoId: d.yt }); }
   function stop() {
-    if (yt) { try { yt.destroy(); } catch (e) {} yt = null; }
-    huidig = null; speelt = false; laadt = false;
-    if (sp) { sp.querySelector('.ls-video').innerHTML = ''; sp.classList.remove('open'); }
+    if (yt && klaar) { try { yt.stopVideo(); } catch (e) {} }
+    wacht = null; huidig = null; speelt = false; laadt = false;
+    if (sp) sp.classList.remove('open');
     meld();
   }
   function speel(d) {
     if (huidig && huidig.yt === d.yt) { stop(); return; }
-    stop(); if (!sp) maak(); huidig = d; laadt = true; meld();
+    stop(); if (!sp) maak(); huidig = d; laadt = true;
     sp.querySelector('.ls-titel b').innerHTML = String(d.naam).replace(/</g, '&lt;') + ' ' + (d.vlag || '');
     sp.querySelector('.ls-titel small').textContent = d.wanneer || '';
     sp.querySelector('.ls-meer').href = d.href;
-    var v = document.createElement('div'); sp.querySelector('.ls-video').appendChild(v); sp.classList.add('open');
-    var mijn = d;
-    api(function () {
-      if (huidig !== mijn) return;
-      yt = new YT.Player(v, {
-        videoId: d.yt, host: 'https://www.youtube-nocookie.com',
-        playerVars: { autoplay: 1, rel: 0, playsinline: 1, modestbranding: 1 },
-        events: {
-          onReady: function (e) { var du = e.target.getDuration(); if (du > 0) e.target.seekTo(Math.floor(du / 5), true); e.target.playVideo(); },
-          onStateChange: function (e) { if (huidig !== mijn) return; speelt = e.data === 1; if (speelt) laadt = false; else if (e.data === 3) laadt = true; meld(); }
-        }
-      });
-    });
+    sp.classList.add('open'); meld();
+    if (yt && klaar) start(d);          // binnen de tik: mag ook op gsm met geluid
+    else { wacht = d; api(maakSpeler); } // eerste keer op desktop: speler nog laden
   }
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && huidig && !document.querySelector('.hero-festival.luistermodus')) stop(); });
-  api.voorladen = function () { api(function () {}); };
+  api.voorladen = function () { api(maakSpeler); };
   window.FFH = { speel: speel, stop: stop, voorladen: api.voorladen, status: function () { return huidig && { yt: huidig.yt, speelt: speelt, laadt: laadt }; } };
 
 })();
@@ -131,7 +141,7 @@
   function data(el) { var d = el.dataset; return { yt: d.yt, naam: d.naam, wanneer: d.wanneer, href: d.href, vlag: d.vlag }; }
   function markeer() {
     var s = window.FFH && FFH.status();
-    h.querySelectorAll('[data-yt]').forEach(function (t) { t.classList.toggle('speelt', !!(s && s.speelt && t.dataset.yt === s.yt)); t.classList.toggle('gekozen', !!(s && t.dataset.yt === s.yt)); t.classList.toggle('laadt', !!(s && s.laadt && t.dataset.yt === s.yt)); });
+    [].slice.call(h.querySelectorAll('[data-yt]')).concat(wolk ? [].slice.call(wolk.querySelectorAll('[data-yt]')) : []).forEach(function (t) { t.classList.toggle('speelt', !!(s && s.speelt && t.dataset.yt === s.yt)); t.classList.toggle('gekozen', !!(s && t.dataset.yt === s.yt)); t.classList.toggle('laadt', !!(s && s.laadt && t.dataset.yt === s.yt)); });
   }
   document.addEventListener('ffh-speler', function () { if (document.body.contains(h)) markeer(); });
   markeer();
@@ -157,25 +167,25 @@
   function bouw() {
     wolk = document.createElement('div'); wolk.className = 'wolk';
     wolk.innerHTML = '<div class="wolk-laag"></div><div class="wolk-balk" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H5v-1a7 7 0 0 1 14 0v1h-2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg><span><b>Luistermodus</b><small>Sleep rond · klik op een band</small></span><button type="button" class="wolk-sluit">Sluiten</button></div>';
-    var lint = h.querySelector('.linten'); wolk.style.bottom = (lint ? lint.offsetHeight : 0) + 'px';
-    h.appendChild(wolk);
+    document.body.appendChild(wolk); document.documentElement.classList.add('luister-vol');
     var laag = wolk.querySelector('.wolk-laag');
     W = laag.clientWidth; H = laag.clientHeight;
-    // Raster zo kiezen dat elke band liefst maar één keer in beeld komt: zo weinig vakjes als er bands zijn,
-    // en de vakjes groot genoeg dat het raster altijd één rij/kolom groter is dan het scherm (voor het rondwikkelen)
-    var N = bands.length, best = null;
-    for (var cc = 2; cc <= N; cc++) { var rr = Math.ceil(N / cc); if (rr < 2) continue; var ov = cc * rr - N, s2 = Math.max(W / (cc - 1), H / (rr - 1)) * (ov > 1 ? 1 + ov * .25 : 1); if (!best || s2 < best[2]) best = [cc, rr, s2]; }
-    best[2] = Math.max(W / (best[0] - 1), H / (best[1] - 1));
-    cols = best[0]; rows = best[1]; S = Math.ceil(best[2]); dW = cols * S; dH = rows * S;
-    var volg = mix(bands.slice()), extra = mix(bands.slice()), k = 0;
+    // Vaste kaartgrootte; dezelfde band staat telkens zo ver mogelijk uit elkaar (patroon gekozen op de grootste minimale afstand)
+    var N = bands.length; S = innerWidth < 600 ? 110 : innerWidth < 1100 ? 260 : 300;
+    // Raster = veelvoud van het aantal bands in beide richtingen, zodat het patroon naadloos rondwikkelt.
+    // Elke rij schuift b plaatsen op; we kiezen de b waarbij er in een schermvol zo weinig mogelijk dubbels staan.
+    var vc = Math.ceil(innerWidth / S) + 1, vr = Math.ceil(innerHeight / S) + 1;
+    cols = N * Math.max(1, Math.ceil((Math.ceil(W / S) + 1) / N)); rows = N * Math.max(1, Math.ceil((Math.ceil(H / S) + 1) / N));
+    dW = cols * S; dH = rows * S;
+    var bestPat = [1, 1], bestScore = 1e9;
+    for (var bb = 1; bb < N; bb++) {
+      var slechtst = 0;
+      for (var oy0 = 0; oy0 < N; oy0++) { var tel = {}, dub = 0; for (var r1 = 0; r1 < vr; r1++) for (var c1 = 0; c1 < vc; c1++) { var q = (c1 + (r1 + oy0) * bb) % N; if (tel[q]) dub++; tel[q] = 1; } slechtst = Math.max(slechtst, dub); }
+      if (slechtst < bestScore) { bestScore = slechtst; bestPat = [1, bb]; }
+    }
+    var volg = mix(bands.slice());
     for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
-      var d;
-      if (k < N) d = volg[k];
-      else { // extra vakje: kies de band die in het rondwikkelende raster het verst weg staat
-        var bestD = -1; for (var q = 0; q < N; q++) { var qc = q % cols, qr = Math.floor(q / cols), ddx = Math.min(Math.abs(qc - c), cols - Math.abs(qc - c)), ddy = Math.min(Math.abs(qr - r), rows - Math.abs(qr - r)), afst = ddx * ddx + ddy * ddy;
-          for (var z = N; z < k; z++) { var zc = z % cols, zr = Math.floor(z / cols); if (bollen[z] && bollen[z].el.dataset.naam === volg[q].naam && bollen[z].el.dataset.wanneer === volg[q].wanneer) afst = -1; }
-          if (afst > bestD) { bestD = afst; d = volg[q]; } } }
-      k++;
+      var d = volg[(c * bestPat[0] + r * bestPat[1]) % N];
       var el = document.createElement('button'); el.type = 'button'; el.className = 'blok';
       el.style.backgroundImage = d.foto; el.style.width = el.style.height = (S - 10) + 'px';
       ['yt', 'naam', 'wanneer', 'href', 'vlag'].forEach(function (s) { el.dataset[s] = d[s]; });
@@ -200,8 +210,6 @@
     });
     wolk.addEventListener('wheel', function (e) { e.preventDefault(); ox -= e.deltaX; oy -= e.deltaY; vx = vy = 0; }, { passive: false });
     markeer(); teken();
-    // Volledig weggescrold van de fotomuur? Dan sluit de luistermodus vanzelf (de muziek speelt door)
-    if ('IntersectionObserver' in window) { kijker = new IntersectionObserver(function (e) { if (!e[0].isIntersecting) uit(); }); kijker.observe(h); }
   }
   function mod(a, b) { return ((a % b) + b) % b; }
   function teken() {
@@ -214,7 +222,7 @@
   }
   function knop() { return h.querySelector('.luistermodus-knop'); }
   function aan() { if (wolk) return; h.classList.add('luistermodus'); knop().setAttribute('aria-pressed', 'true'); bouw(); FFH.voorladen(); }
-  function uit() { if (kijker) { kijker.disconnect(); kijker = null; } cancelAnimationFrame(raf); if (wolk) wolk.remove(); wolk = null; bollen = []; h.classList.remove('luistermodus'); knop().setAttribute('aria-pressed', 'false'); }
+  function uit() { if (kijker) { kijker.disconnect(); kijker = null; } cancelAnimationFrame(raf); if (wolk) wolk.remove(); wolk = null; document.documentElement.classList.remove('luister-vol'); bollen = []; h.classList.remove('luistermodus'); knop().setAttribute('aria-pressed', 'false'); }
   h.addEventListener('click', function (e) { if (e.target.closest('.luistermodus-knop')) aan(); });
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && wolk) uit(); });
 })();
