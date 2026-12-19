@@ -512,7 +512,7 @@ main > section:nth-of-type(even) .logies a { background: var(--wit); box-shadow:
 }
 
 /* ---------- Line-up als timetable ---------- */
-.tt { --uur: 66px; --kop: 56px; }
+.tt { --uur: 84px; --kop: 56px; }
 .tt-in { display: grid; grid-template-columns: 52px repeat(3, 1fr); gap: 0 14px; }
 .tt-schaal { position: relative; margin-top: calc(var(--kop) + 30px); height: calc(var(--uren) * var(--uur)); }
 .tt-schaal span { position: absolute; top: calc(var(--t) * var(--uur)); right: 6px; transform: translateY(-50%); font-family: "Jost", sans-serif; font-weight: 700; font-size: var(--fs-mini); color: var(--zwart); opacity: .7; }
@@ -526,7 +526,7 @@ main > section:nth-of-type(even) .logies a { background: var(--wit); box-shadow:
 .tt-raster i { position: absolute; left: 0; right: 0; top: calc(var(--t) * var(--uur)); border-top: 1px dashed rgba(26, 26, 26, .18); }
 .tt-raster::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px solid rgba(26, 26, 26, .1); }
 .tt-blok { position: absolute; top: calc(var(--van) * var(--uur) + 2px); height: calc(var(--duur) * var(--uur) - 4px); width: calc(50% - 6px); left: 3px; z-index: 1;
-  display: flex; flex-direction: column; justify-content: flex-start; gap: 2px; padding: 8px 10px; overflow: hidden; border-radius: 10px; color: var(--wit); text-decoration: none; background: var(--blauw); box-shadow: 0 4px 12px rgba(0,0,0,.14); transition: transform .15s, box-shadow .15s; }
+  display: flex; flex-direction: column; justify-content: flex-start; gap: 2px; padding: 7px 9px; overflow: hidden; border-radius: 10px; color: var(--wit); text-decoration: none; background: var(--blauw); box-shadow: 0 4px 12px rgba(0,0,0,.14); transition: transform .15s, box-shadow .15s; }
 .tt-blok.tt-bal { left: calc(50% + 3px); background: var(--rood); }
 .tt-blok:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 10px 22px rgba(0,0,0,.22); z-index: 2; }
 .tt-blok img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .28; mix-blend-mode: luminosity; }
