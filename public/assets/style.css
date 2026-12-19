@@ -398,7 +398,7 @@ h2 { font-weight: 800; letter-spacing: .02em; }
 .nav a { color: var(--zwart); text-shadow: none; font-weight: 700; }
 .nav a:hover { background: rgba(26, 26, 26, .1); }
 .nav a[aria-current="page"] { background: var(--zwart); color: var(--groen); }
-.kop .btn-tickets, .btn-tickets { background: var(--rood); color: var(--wit); box-shadow: none; }
+.kop .btn-tickets, .btn-tickets { background: var(--groen-donker); color: var(--wit); box-shadow: none; }
 .kop .btn-tickets:hover, .btn-tickets:hover { background: var(--zwart); }
 .menu-knop { background: var(--zwart); }
 .hamburger, .hamburger::before, .hamburger::after { background: var(--groen); }
@@ -408,11 +408,11 @@ h2 { font-weight: 800; letter-spacing: .02em; }
 .paginatitel h1 { color: var(--zwart); text-shadow: none; font-weight: 800; font-size: clamp(2.4rem, 6vw, 4rem); letter-spacing: .01em; }
 
 /* Knoppen: rood = tickets, zwart = de rest */
-.btn-groen { background: var(--rood); color: var(--wit); }
+.btn-groen { background: var(--groen-donker); color: var(--wit); }
 .btn-groen:hover { background: var(--zwart); }
 .btn-zwart { background: var(--zwart); color: var(--groen); }
 .btn-zwart:hover { background: var(--rood); color: var(--wit); }
-.pil-tickets { background: var(--rood); color: var(--wit); }
+.pil-tickets { background: var(--groen-donker); color: var(--wit); }
 .pil-tickets:hover { background: var(--zwart); }
 .pil-social { background: var(--doorschijnend); color: var(--zwart); }
 
@@ -918,3 +918,9 @@ html[data-modus="festival"] .nav li.alleen-normaal, html[data-modus="normaal"] .
 .tt-zonder-uur { display: block; margin: 8px 4px 0; text-align: center; }
 .vlag-img { display: inline-block; height: .78em; width: auto; vertical-align: -.02em; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
 .tt-blok img.vlag-img, .lint-item img.vlag-img { display: inline-block; position: static; inset: auto; width: auto; height: .78em; opacity: 1; mix-blend-mode: normal; border-radius: 2px; margin: 0; object-fit: contain; border: 0; flex: none; }
+
+/* Bal tent: warm oker (dec 2026, gekozen door Pieter) in plaats van de donkere roestkleur */
+:root { --oker: #E8A33D; --tent-bal: var(--oker); }
+.tt-blok.tt-bal { background: var(--oker); color: var(--zwart); }
+.tent-bal { background: var(--oker); color: var(--zwart); }
+.tt-baankop-bal { color: #A86A12; }
