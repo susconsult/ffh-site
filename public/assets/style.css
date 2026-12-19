@@ -1088,3 +1088,6 @@ main > section:nth-of-type(odd):not(.oproep):not(.hero):not(.paginatitel) :is(.b
 .wolk .blok.laadt .blok-play .laad { display: block; }
 .wolk .blok.laadt .blok-play svg { opacity: .35; }
 .wolk .blok.laadt.speelt .blok-play .laad { display: none; }
+
+/* Sluitknop luistermodus altijd bereikbaar: vast rechtsonder in beeld */
+.wolk .wolk-sluit { position: fixed; top: auto; right: 20px; bottom: 20px; z-index: 70; padding: 12px 20px; font-size: .85rem; box-shadow: inset 0 0 0 2px var(--groen), 0 8px 24px rgba(0,0,0,.4); }

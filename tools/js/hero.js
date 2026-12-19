@@ -30,7 +30,7 @@
   }
 
   // Luistermodus: eindeloze wolk van artiesten die je in alle richtingen rondsleept (wikkelt rond aan de randen)
-  var wolk, bollen = [], ox = 0, oy = 0, vx = 0, vy = 0, sleept = false, bewogen = 0, lx, ly, lt, raf, S, cols, rows, W, H, dW, dH;
+  var kijker, wolk, bollen = [], ox = 0, oy = 0, vx = 0, vy = 0, sleept = false, bewogen = 0, lx, ly, lt, raf, S, cols, rows, W, H, dW, dH;
   function bouw() {
     wolk = document.createElement('div'); wolk.className = 'wolk';
     wolk.innerHTML = '<div class="wolk-laag"></div><button type="button" class="wolk-sluit">× Sluiten</button><p class="wolk-hint">Sleep rond · klik op een band om te luisteren</p>';
@@ -77,6 +77,8 @@
     });
     wolk.addEventListener('wheel', function (e) { e.preventDefault(); ox -= e.deltaX; oy -= e.deltaY; vx = vy = 0; }, { passive: false });
     markeer(); teken();
+    // Volledig weggescrold van de fotomuur? Dan sluit de luistermodus vanzelf (de muziek speelt door)
+    if ('IntersectionObserver' in window) { kijker = new IntersectionObserver(function (e) { if (!e[0].isIntersecting) uit(); }); kijker.observe(h); }
   }
   function mod(a, b) { return ((a % b) + b) % b; }
   function teken() {
@@ -89,7 +91,7 @@
   }
   function knop() { return h.querySelector('.luistermodus-knop'); }
   function aan() { if (wolk) return; h.classList.add('luistermodus'); knop().setAttribute('aria-pressed', 'true'); bouw(); FFH.voorladen(); }
-  function uit() { cancelAnimationFrame(raf); if (wolk) wolk.remove(); wolk = null; bollen = []; h.classList.remove('luistermodus'); knop().setAttribute('aria-pressed', 'false'); }
+  function uit() { if (kijker) { kijker.disconnect(); kijker = null; } cancelAnimationFrame(raf); if (wolk) wolk.remove(); wolk = null; bollen = []; h.classList.remove('luistermodus'); knop().setAttribute('aria-pressed', 'false'); }
   h.addEventListener('click', function (e) { if (e.target.closest('.luistermodus-knop')) aan(); });
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && wolk) uit(); });
 })();
