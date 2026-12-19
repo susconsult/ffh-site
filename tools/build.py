@@ -500,8 +500,11 @@ def hero_artiesten():
         return ""
     def tegel(d, a):
         wanneer = d.capitalize() + (f' {a["tijd"]}' if a.get("tijd") else "")
-        return (f'<a class="tegel" href="/{d}/#{artiest_id(a)}" tabindex="-1" style="background-image:url({e(a["foto"])})">'
-                f'<span class="tegel-label"><b>{e(a["naam"])} {vlag(a)}</b><small>{e(wanneer)} →</small></span></a>')
+        href = f"/{d}/#{artiest_id(a)}"
+        luister = (f'<button class="tegel-luister" type="button" tabindex="-1" data-yt="{e(a["youtube"])}" data-naam="{e(a["naam"])}" data-href="{href}">'
+                   f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Luister</span></button>') if a.get("youtube") else ""
+        return (f'<div class="tegel" style="background-image:url({e(a["foto"])})"><a class="tegel-link" href="{href}" tabindex="-1" aria-label="{e(a["naam"])}"></a>'
+                f'{luister}<span class="tegel-label"><b>{e(a["naam"])} {vlag(a)}</b><small>{e(wanneer)} →</small></span></div>')
     tegels = "".join(tegel(d, a) for d, a in acts if a.get("foto"))
     mozaiek = f'<div class="hero-mozaiek" aria-hidden="true">{tegels}{tegels}</div>'
     def stuk(d, a):
@@ -518,7 +521,12 @@ mix(a.slice(0,n)).concat(mix(a.slice(n))).forEach(function(el){mz.appendChild(el
 if(!matchMedia('(pointer:fine)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 var b=0,x=0,y=0;h.classList.add('muis');h.addEventListener('mousemove',function(e){x=e.clientX;y=e.clientY;if(!b){b=1;requestAnimationFrame(function(){b=0;var q=h.getBoundingClientRect();
 h.style.setProperty('--mx',((x-q.left)/q.width*2-1).toFixed(3));h.style.setProperty('--my',((y-q.top)/q.height*2-1).toFixed(3));});}});
-h.addEventListener('mouseleave',function(){h.style.setProperty('--mx',0);h.style.setProperty('--my',0);});})();</script>"""
+h.addEventListener('mouseleave',function(){h.style.setProperty('--mx',0);h.style.setProperty('--my',0);});
+var sp;h.addEventListener('click',function(ev){var k=ev.target.closest('.tegel-luister');if(!k)return;ev.preventDefault();
+if(!sp){sp=document.createElement('div');sp.className='luister-speler';sp.innerHTML='<div class="ls-kop"><b></b><a href="#">Naar de band →</a><button type="button" aria-label="Sluiten">×</button></div><div class="ls-video"></div>';document.body.appendChild(sp);
+sp.querySelector('button').addEventListener('click',function(){sp.querySelector('.ls-video').innerHTML='';sp.classList.remove('open');});}
+sp.querySelector('b').textContent=k.dataset.naam;sp.querySelector('a').href=k.dataset.href;
+sp.querySelector('.ls-video').innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(k.dataset.yt)+'?autoplay=1&rel=0" title="'+k.dataset.naam.replace(/"/g,'')+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';sp.classList.add('open');});})();</script>"""
     return mozaiek + lint + script
 
 
@@ -754,6 +762,7 @@ def preview_mark():
             out_html = page(meta, body)
             for d in DAGEN:
                 out_html = out_html.replace(f'href="/{d}/', f'href="{pad}/{d}/')
+                out_html = out_html.replace(f'data-href="/{d}/', f'data-href="{pad}/{d}/')
             for p_ in ("/over-ons/", "/praktisch/", "/vrijwilligers/", "/voorwaarden/", "/privacy/"):
                 out_html = out_html.replace(f'href="{p_}', f'href="{pad}{p_}')
             out_html = out_html.replace('href="/"', f'href="{pad}/"').replace("<body>", "<body>\n" + balk, 1)
