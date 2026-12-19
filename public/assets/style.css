@@ -192,7 +192,7 @@ p { margin: 0 0 1em; }
 .logies { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin-top: 40px; }
 .logies a { display: flex; align-items: center; justify-content: center; height: 80px; padding: 12px; background: var(--wit); border: 1px solid var(--lijn); border-radius: var(--r); transition: transform .2s, box-shadow .2s; }
 .logies a:hover { transform: translateY(-3px); box-shadow: var(--schaduw); }
-.logies img { max-width: 100%; max-height: 54px; width: auto; height: auto; object-fit: contain; }
+.logies img { max-width: 100%; max-height: 54px; width: auto; height: auto; object-fit: contain; border: 0; flex: none; }
 
 /* FAQ */
 .faq-kaart { max-width: 860px; margin: 0 auto; padding: 6px 28px; }
@@ -296,7 +296,7 @@ p { margin: 0 0 1em; }
 .carousel-band { display: flex; width: max-content; animation: sponsors-schuif 45s linear infinite; }
 .carousel:hover .carousel-band, .carousel:focus-within .carousel-band { animation-play-state: paused; }
 .carousel-reeks { display: flex; align-items: center; gap: 48px; padding-right: 48px; }
-.carousel-reeks img { height: 64px; width: auto; max-width: 140px; object-fit: contain; }
+.carousel-reeks img { height: 64px; width: auto; max-width: 140px; object-fit: contain; border: 0; flex: none; }
 .carousel-reeks a { display: block; transition: opacity .2s; }
 .carousel-reeks a:hover { opacity: .7; }
 @keyframes sponsors-schuif { from { transform: translateX(0); } to { transform: translateX(-50%); } }
@@ -929,3 +929,5 @@ html[data-modus="festival"] .nav li.alleen-normaal, html[data-modus="normaal"] .
 .foto-open { display: flex; align-items: center; justify-content: center; padding: 20px; background: #FF1AA3; color: #FFFFFF; font-family: "Jost", sans-serif; font-weight: 700; font-size: var(--fs-h3, 1.3rem); text-align: center; }
 .tt-blok.tt-open { outline: 4px solid #FF1AA3; outline-offset: -4px; }
 .tt-zonder-uur { display: block; margin: 8px 4px 0; text-align: center; }
+.vlag-img { display: inline-block; height: .78em; width: auto; vertical-align: -.02em; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+.tt-blok img.vlag-img, .lint-item img.vlag-img { display: inline-block; position: static; inset: auto; width: auto; height: .78em; opacity: 1; mix-blend-mode: normal; border-radius: 2px; margin: 0; object-fit: contain; border: 0; flex: none; }

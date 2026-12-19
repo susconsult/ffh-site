@@ -339,6 +339,14 @@ def e(t):
     return html.escape(t or "", quote=True)
 
 
+def vlag(a):
+    """Vlag als emoji, of als klein beeldje als het veld met / begint (bv. /assets/img/vlaggen/baskenland.svg)."""
+    v = a.get("vlag", "")
+    if v.startswith("/"):
+        return f'<img class="vlag-img" src="{e(v)}" alt="{e(a.get("land", ""))}" width="28" height="20">'
+    return v
+
+
 def roze(a):
     """Preview: open punten van een artiest als fel roze labels ("nog aan te vullen")."""
     return "".join(f'<span class="aan-te-vullen">{e(t)}</span>' for t in a.get("open", []))
@@ -449,7 +457,7 @@ def dagpagina(dag):
         blokken.append(f"""<article class="artiest" id="{artiest_id(a)}">
   <div class="artiest-media">{media(a) or ('<div class="artiest-foto foto-open">Foto nog aan te vullen</div>' if a.get("open") else "")}</div>
   <div class="artiest-tekst">
-    <h2>{e(a["naam"])} <span class="vlag">{a.get("vlag","")}</span></h2>
+    <h2>{e(a["naam"])} <span class="vlag">{vlag(a)}</span></h2>
     {f'<p class="open-punten">{roze(a)}</p>' if a.get("open") else ""}
     {tekst}
     <div class="artiest-voet">
@@ -487,7 +495,7 @@ def hero_artiesten():
     def stuk(d, a):
         img = f'<img src="{e(a["foto"])}" alt="" width="720" height="720">' if a.get("foto") else ""
         return (f'<a class="lint-item" href="/{d}/#{artiest_id(a)}" tabindex="-1">{img}'
-                f'<span>{e(a["naam"])}</span><i class="vlag">{a.get("vlag","")}</i></a><b class="lint-ster" aria-hidden="true">✦</b>')
+                f'<span>{e(a["naam"])}</span><i class="vlag">{vlag(a)}</i></a><b class="lint-ster" aria-hidden="true">✦</b>')
     inhoud = "".join(stuk(d, a) for d, a in acts)
     lint = (f'<div class="linten" aria-hidden="true"><div class="lint lint-1"><div class="lint-band">'
             f'<div class="lint-reeks">{inhoud}</div><div class="lint-reeks" aria-hidden="true">{inhoud}</div></div></div></div>')
@@ -568,7 +576,7 @@ def lineup_html():
             blokken.append(
                 f'<a class="tt-blok tt-{baan}{" tt-open" if a.get("open") else ""}" href="/{d}/#{artiest_id(a)}" style="--van:{(t0 - start) / 60};--duur:{(t1 - t0) / 60}">'
                 f'{img}<span class="tt-tijd">{e(a["tijd"])}</span>'
-                f'<span class="tt-naam">{e(a["naam"])} <span class="vlag">{a.get("vlag","")}</span></span></a>')
+                f'<span class="tt-naam">{e(a["naam"])} <span class="vlag">{vlag(a)}</span></span></a>')
         kolommen.append(
             f'<div class="tt-dag" data-dag="{d}"><h3><a href="/{d}/">{e(info["titel"])} <span>{e(info.get("datum",""))}</span></a></h3>'
             f'<div class="tt-banen"><span class="tt-baankop">Grote tent</span><span class="tt-baankop tt-baankop-bal">Bal tent</span></div>'
@@ -590,7 +598,7 @@ def programma_html():
     for d in DAGEN:
         info = PROGRAMMA["dagen"][d]
         rijen = "".join(
-            f'<li><span class="tijd">{e(a.get("tijd",""))}</span><span><a href="/{d}/#{artiest_id(a)}">{e(a["naam"])}</a> {a.get("vlag","")}</span>{" <span class=\"tent tent-bal\">Bal tent</span>" if a.get("bal") else " <span class=\"tent\">Grote tent</span>"}</li>'
+            f'<li><span class="tijd">{e(a.get("tijd",""))}</span><span><a href="/{d}/#{artiest_id(a)}">{e(a["naam"])}</a> {vlag(a)}</span>{" <span class=\"tent tent-bal\">Bal tent</span>" if a.get("bal") else " <span class=\"tent\">Grote tent</span>"}</li>'
             for a in PROGRAMMA["artiesten"].get(d, []))
         kolommen.append(f'<div class="dag-kolom"><h3><a href="/{d}/">{e(info["titel"])} {e(info.get("datum",""))}</a></h3><ul>{rijen}</ul></div>')
     return '<div class="programma">' + "".join(kolommen) + "</div>"
@@ -699,7 +707,8 @@ def preview_mark():
     pad = PREVIEW_MARK["pad"]
     balk = ('<div class="preview-balk"><strong>Preview line-up 2027</strong>'
             '<span>Niet publiek, enkel om na te kijken.</span>'
-            '<span class="aan-te-vullen">Roze = nog aan te vullen</span></div>')
+            '<span>Alle teksten zijn nog na te lezen.</span>'
+            '<span class="aan-te-vullen">Roze = nog te bevestigen</span></div>')
     try:
         meta, body = read(PAGES / "home-festival.html")
         paginas = [(dict(meta, path=f"{pad}/"), body)] + [dagpagina(d) for d in DAGEN]
