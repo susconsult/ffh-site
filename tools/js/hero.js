@@ -65,6 +65,12 @@
       laag.appendChild(el); bollen.push({ el: el, c: c, r: r });
     }
     wolk.querySelector('.wolk-sluit').addEventListener('click', uit);
+    var hint = document.createElement('div'); hint.className = 'wolk-sleephint'; hint.setAttribute('aria-hidden', 'true');
+    hint.innerHTML = '<span class="pijl p-boven"></span><span class="pijl p-onder"></span><span class="pijl p-links"></span><span class="pijl p-rechts"></span><span class="vinger"></span><small>Sleep in alle richtingen</small>';
+    wolk.appendChild(hint);
+    function weg() { if (hint) { hint.classList.add('weg'); var hh = hint; hint = null; setTimeout(function () { hh.remove(); }, 400); } }
+    setTimeout(weg, 5000);
+    wolk.addEventListener('pointerdown', weg); wolk.addEventListener('wheel', weg, { passive: true });
     wolk.addEventListener('pointerdown', function (e) {
       if (e.target.closest('.wolk-balk')) return;
       sleept = true; bewogen = 0; lx = e.clientX; ly = e.clientY; lt = performance.now(); vx = vy = 0; wolk.setPointerCapture(e.pointerId); wolk.classList.add('sleep');
@@ -85,7 +91,7 @@
   }
   function mod(a, b) { return ((a % b) + b) % b; }
   function teken() {
-    if (!sleept) { ox += vx; oy += vy; vx *= .94; vy *= .94; if (!rustig && Math.abs(vx) + Math.abs(vy) < .25) { ox -= .3; } }
+    if (!sleept) { ox += vx; oy += vy; vx *= .94; vy *= .94; } // geen automatisch schuiven meer (gaf stress)
     for (var i = 0; i < bollen.length; i++) {
       var b = bollen[i], x = mod(b.c * S + ox, dW) - S, y = mod(b.r * S + oy, dH) - S;
       b.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
