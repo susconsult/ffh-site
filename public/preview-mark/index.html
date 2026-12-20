@@ -187,7 +187,7 @@
   var kijker, wolk, bollen = [], ox = 0, oy = 0, vx = 0, vy = 0, sleept = false, bewogen = 0, lx, ly, lt, raf, S, cols, rows, W, H, dW, dH;
   function bouw() {
     wolk = document.createElement('div'); wolk.className = 'wolk';
-    wolk.innerHTML = '<div class="wolk-laag"></div><div class="wolk-balk" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H5v-1a7 7 0 0 1 14 0v1h-2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg><span><b>Luistermodus</b><small>Sleep rond · klik op een band</small></span><button type="button" class="wolk-sluit">Sluiten</button></div>';
+    wolk.innerHTML = '<div class="wolk-laag"></div><div class="wolk-balk" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H5v-1a7 7 0 0 1 14 0v1h-2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg><span><b>Luistermodus</b><small>Sleep om rond te kijken</small></span><button type="button" class="wolk-sluit">Sluiten</button></div>';
     var lint = h.querySelector('.linten'); wolk.style.bottom = (lint ? lint.offsetHeight : 0) + 'px';
     h.appendChild(wolk);
     var laag = wolk.querySelector('.wolk-laag');
@@ -217,12 +217,6 @@
       laag.appendChild(el); bollen.push({ el: el, c: c, r: r });
     }
     wolk.querySelector('.wolk-sluit').addEventListener('click', uit);
-    var hint = document.createElement('div'); hint.className = 'wolk-sleephint'; hint.setAttribute('aria-hidden', 'true');
-    hint.innerHTML = '<span class="pijl p-boven"></span><span class="pijl p-onder"></span><span class="pijl p-links"></span><span class="pijl p-rechts"></span><span class="vinger"></span><small>Sleep in alle richtingen</small>';
-    wolk.appendChild(hint);
-    function weg() { if (hint) { hint.classList.add('weg'); var hh = hint; hint = null; setTimeout(function () { hh.remove(); }, 400); } }
-    setTimeout(weg, 5000);
-    wolk.addEventListener('pointerdown', weg); wolk.addEventListener('wheel', weg, { passive: true });
     wolk.addEventListener('pointerdown', function (e) {
       if (e.target.closest('.wolk-balk')) return;
       sleept = true; bewogen = 0; lx = e.clientX; ly = e.clientY; lt = performance.now(); vx = vy = 0; wolk.setPointerCapture(e.pointerId); wolk.classList.add('sleep');
