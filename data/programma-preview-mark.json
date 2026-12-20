@@ -157,8 +157,8 @@
       {
         "naam": "Phønix",
         "vlag": "🇩🇰",
-        "tijd": "",
-        "eind": "",
+        "tijd": "12u45",
+        "eind": "13u45",
         "bal": true,
         "website": "https://phonixfolk.dk/language/en/",
         "youtube": "4txOVr2B0nw",
@@ -166,9 +166,7 @@
         "tekst": [
           "Phønix speelt dit jaar twee keer! Naast hun concert in de grote tent zetten ze ook de bal tent op stelten met Deense en Scandinavische dansmuziek. Ideaal om eens een polska of een schottis te wagen, onder begeleiding van een van de meest ervaren folkbands uit Denemarken."
         ],
-        "open": [
-          "Uur in de bal tent nog aan te vullen"
-        ],
+        "open": [],
         "id": "phonix-bal"
       },
       {
