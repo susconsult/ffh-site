@@ -1180,3 +1180,19 @@ html.luister-vol, html.luister-vol body { overflow: hidden; }
 .ls-bol .golf { position: relative; display: inline-flex; align-items: flex-end; gap: 3px; height: 20px; }
 .ls-bol .golf i { display: block; width: 3px; height: 100%; background: var(--groen); border-radius: 2px; transform-origin: bottom; animation: golf .9s ease-in-out infinite; }
 .ls-bol .golf i:nth-child(2) { animation-delay: -.3s; } .ls-bol .golf i:nth-child(3) { animation-delay: -.6s; } .ls-bol .golf i:nth-child(4) { animation-delay: -.15s; }
+
+/* Luistermodus: hint dat je in alle richtingen kan slepen (geen automatisch schuiven) */
+.wolk-sleephint { position: absolute; left: 50%; top: 50%; z-index: 60; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; background: rgba(13,13,13,.72); box-shadow: 0 0 0 2px rgba(162,205,79,.5), 0 10px 40px rgba(0,0,0,.5); pointer-events: none; animation: hint-in .4s ease both; transition: opacity .35s, transform .35s; }
+.wolk-sleephint.weg { opacity: 0; transform: scale(.85); }
+@keyframes hint-in { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
+.wolk-sleephint .pijl { position: absolute; left: 50%; top: 50%; width: 0; height: 0; border: 8px solid transparent; }
+.wolk-sleephint .p-boven { border-bottom: 11px solid var(--groen); margin: -62px 0 0 -8px; animation: pijl-boven 1.6s ease-in-out infinite; }
+.wolk-sleephint .p-onder { border-top: 11px solid var(--groen); margin: 43px 0 0 -8px; animation: pijl-onder 1.6s ease-in-out infinite; }
+.wolk-sleephint .p-links { border-right: 11px solid var(--groen); margin: -8px 0 0 -62px; animation: pijl-links 1.6s ease-in-out infinite; }
+.wolk-sleephint .p-rechts { border-left: 11px solid var(--groen); margin: -8px 0 0 43px; animation: pijl-rechts 1.6s ease-in-out infinite; }
+@keyframes pijl-boven { 50% { transform: translateY(-5px); } } @keyframes pijl-onder { 50% { transform: translateY(5px); } }
+@keyframes pijl-links { 50% { transform: translateX(-5px); } } @keyframes pijl-rechts { 50% { transform: translateX(5px); } }
+.wolk-sleephint .vinger { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--wit); box-shadow: 0 0 0 6px rgba(255,255,255,.18); animation: vinger 3.2s ease-in-out infinite; }
+@keyframes vinger { 0%, 100% { transform: translate(0, 0); } 15% { transform: translate(-26px, 0); } 30% { transform: translate(26px, 0); } 45% { transform: translate(0, 0); } 60% { transform: translate(0, -26px); } 75% { transform: translate(0, 26px); } 90% { transform: translate(0, 0); } }
+.wolk-sleephint small { position: absolute; left: 50%; top: 100%; margin-top: 12px; transform: translateX(-50%); white-space: nowrap; padding: 5px 12px; border-radius: 99px; background: var(--zwart); color: var(--wit); font: 700 .75rem "Jost", sans-serif; letter-spacing: .04em; }
+@media (prefers-reduced-motion: reduce) { .wolk-sleephint * { animation: none !important; } }
